@@ -5,7 +5,7 @@
 #include <string.h>
 
 typedef struct { const char *path; uint8_t data[NS_MARKER_SIZE]; size_t size; int exists; } file_t;
-typedef struct { file_t files[2]; int fail_write; int fail_flush; int fail_readback; } fake_t;
+typedef struct { file_t files[2]; int fail_write; int fail_flush; int fail_readback; int flushed; } fake_t;
 typedef struct { file_t *file; size_t pos; int writing; } handle_t;
 
 static file_t *find(fake_t *f, const char *path) {
@@ -25,7 +25,7 @@ static int op_write(void *ctx,const char *p,void **out) {
 }
 static int op_read_bytes(void *ctx,void *v,uint8_t*b,size_t cap,size_t*n) {
     fake_t*f=ctx; handle_t*h=v; size_t left;
-    if(f->fail_readback && h->file->size==NS_MARKER_SIZE && h->pos==0) return 1;
+    if(f->fail_readback && f->flushed && h->file->size==NS_MARKER_SIZE && h->pos==0) return 1;
     left=h->file->size-h->pos; *n=left<cap?left:cap;
     memcpy(b,h->file->data+h->pos,*n); h->pos+=*n; return 0;
 }
@@ -35,7 +35,7 @@ static int op_write_bytes(void *ctx,void *v,const uint8_t*b,size_t len,size_t*n)
     *n=len>5?5:len; memcpy(h->file->data+h->pos,b,*n); h->pos+=*n;
     if(h->pos>h->file->size)h->file->size=h->pos; return 0;
 }
-static int op_flush(void *ctx,void *v) { (void)v; return ((fake_t*)ctx)->fail_flush; }
+static int op_flush(void *ctx,void *v) { fake_t*f=ctx; (void)v; f->flushed=1; return f->fail_flush; }
 static int op_close(void *ctx,void *v) { (void)ctx; free(v); return 0; }
 
 int main(void) {
