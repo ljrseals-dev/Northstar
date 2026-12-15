@@ -6,10 +6,10 @@
 /*
  * EFI-facing storage transaction seam.
  *
- * This module deliberately knows no EFI headers or POSIX APIs. A future
- * GNU-EFI binding must map these callbacks to EFI_FILE_PROTOCOL operations
- * and preserve their status/byte-count semantics. Host fakes can exercise
- * ordering and failure handling, but cannot establish firmware durability.
+ * This module deliberately knows no EFI headers or POSIX APIs. The GNU-EFI
+ * binding maps these callbacks to EFI_FILE_PROTOCOL operations and preserves
+ * native-width status/byte-count semantics. Host fakes exercise ordering and
+ * failure handling, but cannot establish firmware durability.
  */
 /* EFI binding maps EFI_NOT_FOUND to this distinct open_read result. */
 #define NS_STORAGE_NOT_FOUND ((uintptr_t)1)
@@ -24,6 +24,13 @@ typedef struct {
     uintptr_t (*flush)(void *context, void *handle);
     uintptr_t (*close)(void *context, void *handle);
 } ns_storage_ops;
+
+/* Read two copies and return the highest valid sequence. Invalid/missing
+ * copies are tolerated when the other copy is valid; real I/O errors fail closed.
+ */
+ns_err ns_marker_store_load_best(const ns_storage_ops *ops, void *context,
+                                 const char *path_a, const char *path_b,
+                                 ns_marker *out_marker);
 
 /*
  * Read two copies, select the highest valid sequence, then replace only the
