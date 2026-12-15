@@ -12,14 +12,14 @@
  * ordering and failure handling, but cannot establish firmware durability.
  */
 typedef struct {
-    int (*open_read)(void *context, const char *path, void **handle);
-    int (*open_write_truncate)(void *context, const char *path, void **handle);
-    int (*read)(void *context, void *handle, uint8_t *buffer,
+    uintptr_t (*open_read)(void *context, const char *path, void **handle);
+    uintptr_t (*open_write_truncate)(void *context, const char *path, void **handle);
+    uintptr_t (*read)(void *context, void *handle, uint8_t *buffer,
                 size_t capacity, size_t *bytes_read);
-    int (*write)(void *context, void *handle, const uint8_t *buffer,
+    uintptr_t (*write)(void *context, void *handle, const uint8_t *buffer,
                  size_t length, size_t *bytes_written);
-    int (*flush)(void *context, void *handle);
-    int (*close)(void *context, void *handle);
+    uintptr_t (*flush)(void *context, void *handle);
+    uintptr_t (*close)(void *context, void *handle);
 } ns_storage_ops;
 
 /*
