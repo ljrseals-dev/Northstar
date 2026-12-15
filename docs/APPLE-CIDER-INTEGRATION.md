@@ -5,7 +5,7 @@
 ## Pinned inputs
 
 - NORTHSTAR base: `main` at `567eebd242aa95a732084a532c00ace47bc05183` (merge of PR #11).
-- Apple Cider: `ljrseals-dev/apple-cider`, v0.1.0, pinned to `c1bf10b5f07320f89e23934d739bff2f25636974`.
+- Apple Cider: `ljrseals-dev/apple-cider` main at `5a613ad596a0fb662323187a93a638e64ca7d3ab` (PR #9, guarded NORTHSTAR runner).
 - Work-order contract: Apple Cider `orchestration/work_order.py`.
 - Review roles: `review_falsifier` and `review_attack_validator`.
 
@@ -13,7 +13,7 @@ The plan is stored in `northstar-work-orders.json`; its structure is constrained
 
 ## Why dispatch is disabled
 
-The current Apple Cider CLI is not safe to treat as a ready-to-run Northstar conductor:
+The generic Apple Cider CLI remains unconfigured and is not a ready-to-run Northstar conductor:
 
 1. `entrypoints/cli.py` points to `https://api.example.com/v1` and model `placeholder`; this is not a configured provider.
 2. Its `--dry-run` argument uses `store_true` with `default=True`, so the CLI has no argument that turns dry-run off.
@@ -21,7 +21,7 @@ The current Apple Cider CLI is not safe to treat as a ready-to-run Northstar con
 4. The current deterministic `Conductor.plan()` is hard-coded to a lab deployment / artifact extraction / static audit workflow; it does not natively plan NORTHSTAR engineering milestones.
 5. The current work-order state model does enforce reviewer-only VERIFIED/FALSIFIED transitions and requires both falsification paths to pass before VERIFIED. Those gates are retained as the governance contract, not represented as having been executed here.
 
-Therefore this plan is declarative and remains `STAGED_NOT_DISPATCHED`. No API request, specialist dispatch, repository write, firmware operation, or telemetry is initiated by this file.
+Apple Cider now also provides the dedicated `apple-cider-northstar` command. It preflights the clean target checkout, defaults to dry-run, and delegates Research / Builder / Critic to the separate Coding-agent runner; live execution still requires a local `cma` binary and model server. Its prompt-level scope is not an OS sandbox. The eight Apple Cider work orders in this plan remain declarative and `STAGED_NOT_DISPATCHED`; no specialist dispatch is initiated by this file.
 
 ## NORTHSTAR work-order sequence
 
@@ -37,6 +37,10 @@ Therefore this plan is declarative and remains `STAGED_NOT_DISPATCHED`. No API r
 | northstar-ac-008 | report_writer | Propose one bounded next implementation increment |
 
 All work orders begin in `created`, with empty evidence references and no falsification verdicts. Dependencies are explicit. A task is not VERIFIED merely because a work order exists or a report has been written.
+
+## Host build CI
+
+The `.github/workflows/northstar-host-build.yml` workflow runs `make clean`, `make all`, and `make test` on disposable Ubuntu and macOS GitHub-hosted runners. It records the checked-out commit, host/compiler versions, exact command output, and a SHA-256 log digest as downloadable workflow artifacts. The existing `NORTHSTAR host tests` workflow also runs the host suite on both platforms. These are host checks only; they do not validate PureDarwin, EFI linking, QEMU/OVMF, firmware, ESP persistence, or boot-chain integration. CI evidence does not automatically mark any Apple Cider work order VERIFIED.
 
 ## Build boundary retained
 
