@@ -9,8 +9,8 @@
   },
   "orchestrator": {
     "repository": "ljrseals-dev/apple-cider",
-    "version": "0.1.0",
-    "pinned_commit": "c1bf10b5f07320f89e23934d739bff2f25636974",
+    "version": "0.1.0+pr9",
+    "pinned_commit": "5a613ad596a0fb662323187a93a638e64ca7d3ab",
     "work_order_model": "orchestration/work_order.py",
     "review_roles": [
       "review_falsifier",
@@ -33,7 +33,9 @@
     "automatic_merge": false,
     "telemetry": false,
     "notes": [
-      "This policy envelope is a project declaration; Apple Cider v0.1.0 Scope does not enforce every field in this object.",
+      "This policy envelope is a project declaration; Apple Cider Scope does not enforce every field in this object.",
+      "GitHub Actions checkout and artifact upload use GitHub-hosted CI networking; this is not specialist access to external targets.",
+      "The NORTHSTAR host CI workflow executes make clean, make all, and make test on disposable Ubuntu and macOS runners; it does not verify EFI, firmware, or PureDarwin.",
       "Only the Apple Cider WorkOrder fields are represented in each work_orders entry.",
       "Every task starts in CREATED and has no evidence references. No task is accepted or verified."
     ]
