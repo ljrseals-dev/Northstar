@@ -61,17 +61,14 @@ int main() {
             &request.header, MACH_RCV_MSG, 0, sizeof(storage), service_port,
             MACH_MSG_TIMEOUT_NONE, MACH_PORT_NULL);
 
+        if (received == MACH_RCV_INTERRUPTED) {
+            continue;
+        }
         if (received != KERN_SUCCESS) {
             std::fprintf(stderr, "NORTHSTAR: Mach receive failed: %d\n",
                          received);
-            continue;
+            return 1;
         }
-
-        std::fprintf(stderr,
-                     "NORTHSTAR: request id=%d size=%u version=%u operation=%u reply_port=%u\n",
-                     request.header.msgh_id, request.header.msgh_size,
-                     request.protocol_version, request.operation,
-                     request.header.msgh_remote_port);
 
         if (request.header.msgh_id != northstar::kStatusRequestMessageId ||
             request.header.msgh_size != sizeof(request) ||
