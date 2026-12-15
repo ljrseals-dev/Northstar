@@ -1,21 +1,51 @@
-# NORTHSTAR (A/B update & recovery for PureDarwin)
+# NORTHSTAR — research and host-side A/B recovery prototype
 
 Author: Lewis James Seals Jr.  
-License: MIT. Not affiliated with PureDarwin; upstream attribution is preserved.
+Project license: MIT (see [LICENSE](LICENSE)).  
+NORTHSTAR is an independent project and is not affiliated with or endorsed by PureDarwin.
+
+## Current evidence-based status
+
+See [STATUS.md](STATUS.md) first. It distinguishes host-only verification, simulation,
+documented-but-unexecuted procedures, insufficient evidence, and unimplemented work.
 
 | Component | Status |
 |---|---|
-| 20-byte NST1 marker library (encode/decode/CRC/transitions/dual-copy load) | WRITTEN; host tests present |
-| Transaction state machine and bounded simulated boot selection | WRITTEN; host simulation only |
-| Dual-copy marker persistence (unique temp, file fsync, rename, parent-directory fsync) | IMPLEMENTED; target-filesystem validation NOT RUN |
-| Read-only status and rollback-check CLI | WRITTEN; CLI exit-code harness added |
-| Loader-side boot selection and durable attempt recording | SPECIFIED; NOT IMPLEMENTED |
-| TUF update, slot writer, health service, MAPE-K, SQLite history | NOT IMPLEMENTED (stubs/) |
-| PureDarwin / QEMU x86_64 and arm64 | NOT RUN |
+| NST1 marker encode/decode/CRC and dual-copy selection | Host-side tests; not PureDarwin-verified |
+| Transaction state machine | Host simulation only |
+| POSIX dual-copy persistence | Implemented in prototype; target filesystem semantics NOT RUN |
+| Status / rollback-check CLI | Host-side component; not a boot-chain component |
+| Loader-side marker access and durable attempt recording | NOT IMPLEMENTED |
+| ESP/FAT or UEFI-variable persistence | INSUFFICIENT EVIDENCE |
+| TUF client, slot writer, health service, MAPE-K, SQLite history | NOT IMPLEMENTED (see [stubs/README.md](stubs/README.md)) |
+| PureDarwin x86_64 and arm64 QEMU integration | NOT RUN |
 
-A Linux host build is not proof of Darwin or PureDarwin compatibility. CRC32 detects
-accidental corruption; it does not authenticate marker or slot contents.
+**The marker library and CLI are host-side components. Their host tests do not establish
+compatibility with PureDarwin, the ESP, UEFI variables, or any bootloader. No NORTHSTAR
+boot-chain integration is claimed.**
 
-Build and run host tests with `make test`. See
-[`docs/RECOVERY-ASSURANCE.md`](docs/RECOVERY-ASSURANCE.md) for persistence semantics,
-failure boundaries, and acceptance gates.
+A Linux host build is not proof of Darwin or PureDarwin compatibility. Transaction
+fuzzing is simulation only. CRC32 detects accidental corruption; it does not authenticate
+marker or slot contents.
+
+## Build and test
+
+`make test` runs the repository's host-side tests. Results must always be labeled with
+the actual host platform and exact commit. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Engineering documents
+
+- [Status and evidence ledger](STATUS.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Recovery assurance](docs/RECOVERY-ASSURANCE.md)
+- [Boot integration questions](docs/BOOT-INTEGRATION.md)
+- [PureDarwin 2026.12 pinned procedure](docs/PURE-DARWIN-2026.12.md)
+- [Contributing and test-claim rules](CONTRIBUTING.md)
+
+## Upstream attribution
+
+PureDarwin and its components remain the work of their respective authors and are
+distributed under their own terms. NORTHSTAR is not part of PureDarwin. No upstream
+PureDarwin source is relicensed by this repository's MIT license. Consult the
+[PureDarwin credits](https://puredarwin.org/handbook/credits.html) and each upstream
+component's license before redistributing or modifying upstream material.
