@@ -14,18 +14,20 @@ static ns_err move(ns_marker *m, ns_state to) {
 }
 
 ns_err ns_txn_begin(ns_marker *m, ns_slot c, uint8_t max) {
-    if (max < 1 || max > 8 || c == m->active) return NS_ERR_RANGE;
+    if (!m || max < 1 || max > 8 || c > NS_SLOT_B || c == m->active) return NS_ERR_RANGE;
     ns_err e = move(m, NS_STAGING);
     if (e != NS_OK) return e;
     m->candidate = c; m->attempts = 0; m->good_boots = 0; m->max_attempts = max;
     return NS_OK;
 }
 ns_err ns_txn_activate(ns_marker *m) {
+    if (!m) return NS_ERR_RANGE;
     if (m->state != NS_STAGING) return NS_ERR_TRANSITION;
     m->attempts = 0; m->good_boots = 0;
     return move(m, NS_PENDING);
 }
 ns_err ns_txn_abort_staging(ns_marker *m) {
+    if (!m) return NS_ERR_RANGE;
     if (m->state != NS_STAGING) return NS_ERR_TRANSITION;
     return move(m, NS_STABLE);
 }
@@ -42,6 +44,7 @@ ns_slot ns_boot_select(ns_marker *m) {
 }
 
 ns_err ns_health_report(ns_marker *m, int pass) {
+    if (!m || (pass != 0 && pass != 1)) return NS_ERR_RANGE;
     if (m->state != NS_PENDING && m->state != NS_PROBATION) return NS_ERR_TRANSITION;
     if (!pass) return move(m, NS_ROLLING_BACK);
     if (m->state == NS_PENDING) { m->good_boots = 1; return move(m, NS_PROBATION); }
@@ -50,6 +53,7 @@ ns_err ns_health_report(ns_marker *m, int pass) {
 }
 
 ns_err ns_finalize(ns_marker *m) {
+    if (!m) return NS_ERR_RANGE;
     if (m->state == NS_STABLE) return NS_OK;
     if (m->state == NS_COMMITTING) m->active = m->candidate;
     else if (m->state != NS_ROLLING_BACK) return NS_ERR_TRANSITION;
@@ -92,6 +96,8 @@ static int sync_parent_dir(const char *path) {
  * A directory-sync failure occurs after rename: caller must reload both copies before retrying.
  * Single-writer only; concurrent writers require external serialization. */
 ns_err ns_marker_save(const char *pa, const char *pb, ns_marker *m) {
+    if (!pa || !pb || !m || pa[0] == '\\0' || pb[0] == '\\0' || strcmp(pa, pb) == 0)
+        return NS_ERR_RANGE;
     long sa = seq_of(pa), sb = seq_of(pb);
     const char *target = sa <= sb ? pa : pb;
     long top = sa > sb ? sa : sb;
