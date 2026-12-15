@@ -1,4 +1,6 @@
 #include "northstar/txn.h"
+#include <errno.h>
+#include <fcntl.h>
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
@@ -54,7 +56,7 @@ ns_err ns_finalize(ns_marker *m) {
     return NS_OK;
 }
 
-/* Purpose: read seq of a copy, or -1 if missing/invalid. In: path. Out: seq or -1 (as long). */
+/* Purpose: read seq of a copy, or -1 if missing/invalid. In: path. Out: seq or -1 as long. */
 static long seq_of(const char *p) {
     ns_marker t; FILE *f = fopen(p, "rb"); uint8_t b[NS_MARKER_SIZE + 1];
     if (!f) return -1;
@@ -62,18 +64,60 @@ static long seq_of(const char *p) {
     return ns_marker_decode(b, n, &t) == NS_OK ? (long)t.seq : -1;
 }
 
+/* Purpose: fsync the directory containing a renamed marker. In: target path. Out: 0 or -1. */
+static int sync_parent_dir(const char *path) {
+    char dir[4096];
+    size_t n = strlen(path);
+    if (n == 0 || n >= sizeof dir) { errno = ENAMETOOLONG; return -1; }
+    memcpy(dir, path, n + 1);
+    char *slash = strrchr(dir, '/');
+    if (!slash) {
+        strcpy(dir, ".");
+    } else if (slash == dir) {
+        slash[1] = '\0';
+    } else {
+        *slash = '\0';
+    }
+    int fd = open(dir, O_RDONLY);
+    if (fd < 0) return -1;
+    int rc = fsync(fd);
+    int saved = errno;
+    if (close(fd) != 0 && rc == 0) { rc = -1; saved = errno; }
+    errno = saved;
+    return rc;
+}
+
+/* Purpose: persist to the older copy. File and directory are synced before success.
+ * A directory-sync failure occurs after rename: caller must reload both copies before retrying.
+ * Single-writer only; concurrent writers require external serialization. */
 ns_err ns_marker_save(const char *pa, const char *pb, ns_marker *m) {
     long sa = seq_of(pa), sb = seq_of(pb);
-    const char *target = sa <= sb ? pa : pb;      /* overwrite the older/invalid copy */
+    const char *target = sa <= sb ? pa : pb;
     long top = sa > sb ? sa : sb;
+    if (top >= (long)UINT32_MAX) return NS_ERR_RANGE;
     m->seq = (uint32_t)(top < 0 ? 1 : top + 1);
-    uint8_t buf[NS_MARKER_SIZE]; ns_marker_encode(m, buf);
+
+    uint8_t buf[NS_MARKER_SIZE];
+    ns_marker_encode(m, buf);
+
     char tmp[4096];
-    if (snprintf(tmp, sizeof tmp, "%s.tmp", target) >= (int)sizeof tmp) return NS_ERR_IO;
-    FILE *f = fopen(tmp, "wb");
-    if (!f) return NS_ERR_IO;
-    int ok = fwrite(buf, 1, sizeof buf, f) == sizeof buf && fflush(f) == 0 && fsync(fileno(f)) == 0;
-    if (fclose(f) != 0) ok = 0;
-    if (!ok || rename(tmp, target) != 0) { remove(tmp); return NS_ERR_IO; }
+    int n = snprintf(tmp, sizeof tmp, "%s.tmp.XXXXXX", target);
+    if (n < 0 || (size_t)n >= sizeof tmp) return NS_ERR_IO;
+    int fd = mkstemp(tmp);
+    if (fd < 0) return NS_ERR_IO;
+
+    size_t off = 0;
+    int ok = 1;
+    while (off < sizeof buf) {
+        ssize_t wrote = write(fd, buf + off, sizeof buf - off);
+        if (wrote < 0 && errno == EINTR) continue;
+        if (wrote <= 0) { ok = 0; break; }
+        off += (size_t)wrote;
+    }
+    if (ok && fsync(fd) != 0) ok = 0;
+    if (close(fd) != 0) ok = 0;
+    if (!ok) { (void)unlink(tmp); return NS_ERR_IO; }
+    if (rename(tmp, target) != 0) { (void)unlink(tmp); return NS_ERR_IO; }
+    if (sync_parent_dir(target) != 0) return NS_ERR_IO;
     return NS_OK;
 }
