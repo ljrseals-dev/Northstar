@@ -30,6 +30,8 @@ int main(void) {
     expect_invalid("\\EFI\\..\\marker");
     expect_invalid("\\EFI/marker");
     expect_invalid("\\EFI\\bad\nname");
+    { const char del_path[] = { '\\', 'E', 'F', 'I', '\\', 0x7f, '\0' };
+      expect_invalid(del_path); }
 
     max_path[0] = '\\';
     for (i = 1U; i < NS_UEFI_PATH_CAPACITY - 1U; ++i)
