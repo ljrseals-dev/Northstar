@@ -10,8 +10,9 @@
 - That xnu-loader revision's own `flake.lock` selects nixpkgs
   `418468ac9527e799809c900eda37cbff999199b6`.
 - That nixpkgs revision packages GNU-EFI `4.0.2` from
-  `ncroxon/gnu-efi`, tag `4.0.2`, with the package hash recorded in
-  nixpkgs. The inspected header is `inc/efiprot.h` from that tag.
+  `ncroxon/gnu-efi`, tag `4.0.2`, resolved to commit
+  `1fee8ab566ce91b9cbab9f2c85db96566d79063b`, with the package hash
+  `sha256-oIj0aNY4xU5OcO69TTjh5FcWzzkFd6jbenwzVvTXjqo=`.
 
 The older xnu-loader source review at `8295cd89c184785896d007d0554b398d22d8e32f`
 is not the loader revision selected by the PureDarwin lockfile above. It remains
@@ -50,9 +51,9 @@ returns `NS_OK`.
 
 ## Verification still required
 
-- Compile this source against the exact GNU-EFI 4.0.2 headers for x86_64 and
-  aarch64 using the target loader's compiler flags.
-- Link in the pinned xnu-loader build environment.
+- GitHub Actions syntax-check against GNU-EFI 4.0.2 is added for x86_64.
+- Compile and link this source in the exact pinned xnu-loader build environment
+  for x86_64 and aarch64.
 - Exercise short I/O, open/create, SetInfo truncation, Flush, Close, and
   read-back behavior with an EFI protocol fake or disposable firmware image.
 - Run QEMU/OVMF tests on disposable ESP media, including reset/fault injection.
