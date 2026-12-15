@@ -1,0 +1,36 @@
+name: GNU-EFI storage binding compile check
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+      - "build/**"
+
+permissions:
+  contents: read
+
+jobs:
+  gnu-efi-x86_64:
+    name: GNU-EFI 4.0.2 x86_64 syntax check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out NORTHSTAR
+        uses: actions/checkout@v4
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y build-essential git
+      - name: Fetch pinned GNU-EFI source
+        run: |
+          git clone https://github.com/ncroxon/gnu-efi.git gnu-efi
+          git -C gnu-efi checkout --detach 1fee8ab566ce91b9cbab9f2c85db96566d79063b
+          test "$(git -C gnu-efi rev-parse HEAD)" = "1fee8ab566ce91b9cbab9f2c85db96566d79063b"
+      - name: Compile adapter against pinned headers
+        run: |
+          cc -std=c11 -ffreestanding -fno-stack-protector -fno-stack-check \
+            -funsigned-char -fshort-wchar -fpie -mno-red-zone \
+            -maccumulate-outgoing-args -mno-avx -Wall -Wextra -Werror \
+            -DEFI_FUNCTION_WRAPPER -DCONFIG_x86_64 \
+            -Iinclude -Ignu-efi/inc -Ignu-efi/inc/x86_64 \
+            -fsyntax-only src/gnu_efi_storage.c
