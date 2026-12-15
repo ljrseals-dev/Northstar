@@ -37,7 +37,7 @@ ns_uefi_path_result ns_uefi_path_to_utf16(
             continue;
         }
 
-        if (ch < 0x20U || ch > 0x7fU || ch == (unsigned char)'/')
+        if (ch < 0x20U || ch >= 0x7fU || ch == (unsigned char)'/')
             return NS_UEFI_PATH_INVALID;
 
         out[i] = (uint16_t)ch;
