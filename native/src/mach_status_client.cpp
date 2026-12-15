@@ -69,7 +69,7 @@ int main() {
         }
     }
 
-    mach_port_destroy(mach_task_self(), reply_port);
+    (void)mach_port_mod_refs(mach_task_self(), reply_port,\n                            MACH_PORT_RIGHT_RECEIVE, -1);
     mach_port_deallocate(mach_task_self(), service_port);
     return exit_code;
 }
