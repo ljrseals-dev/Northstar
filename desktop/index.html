@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="NORTHSTAR Desktop browser preview for PureDarwin.">
+  <title>NORTHSTAR Desktop — Preview</title>
+  <link rel="stylesheet" href="./northstar.css">
+  <script src="./northstar.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="menubar">
+      <div class="menu-left">
+        <button class="brand-mark" id="control-toggle" aria-label="Open NORTHSTAR Control Center" aria-expanded="false">N</button>
+        <button class="menu-brand" data-view="overview">NORTHSTAR</button>
+        <span class="menu-divider"></span>
+        <span class="menu-current" id="current-label">Overview</span>
+        <button class="menu-item" id="about-open">About</button>
+      </div>
+      <div class="menu-right">
+        <span class="platform-chip"><span class="status-dot"></span> Browser preview</span>
+        <span class="menu-clock">PureDarwin target · 2026.12</span>
+      </div>
+      <section class="system-menu" id="control-center" hidden aria-label="NORTHSTAR Control Center">
+        <div class="control-heading"><strong>NORTHSTAR Control Center</strong><span>Native provider unavailable</span></div>
+        <div class="control-status"><span class="status-dot"></span><div><strong>PureDarwin target</strong><small>Darwin 25.5 · host not connected</small></div></div>
+        <button class="control-action" id="preview-toggle"><span id="preview-toggle-icon">Ⅱ</span><span id="preview-toggle-label">Pause workspace preview</span><small id="preview-state">Local UI state only</small></button>
+        <div class="control-divider"></div>
+        <span class="control-label">SESSION POWER</span>
+        <button class="control-action unavailable" disabled><span>⏻</span><span>Shut down</span><small>Native session adapter required</small></button>
+        <button class="control-action unavailable" disabled><span>↻</span><span>Restart</span><small>Native session adapter required</small></button>
+        <button class="control-about" id="about-from-menu">About NORTHSTAR</button>
+      </section>
+    </header>
+
+    <div class="desktop-body">
+      <aside class="sidebar">
+        <div class="identity"><div class="identity-symbol">N</div><div><strong>NORTHSTAR Desktop</strong><span>Workspace layer</span></div></div>
+        <div class="sidebar-label">WORKSPACE</div>
+        <nav id="navigation" aria-label="Desktop navigation">
+          <button class="nav-entry selected" data-view="overview">⌂ <span>Overview</span></button>
+          <button class="nav-entry" data-view="applications">▦ <span>Applications</span></button>
+          <button class="nav-entry" data-view="development">⌘ <span>Development</span></button>
+          <button class="nav-entry" data-view="media">♫ <span>Media Studio</span></button>
+          <button class="nav-entry" data-view="games">◇ <span>Games</span></button>
+          <button class="nav-entry" data-view="system">◉ <span>System Monitor</span></button>
+          <button class="nav-entry" data-view="security">⬡ <span>Security</span></button>
+          <button class="nav-entry" data-view="assistant">✧ <span>5-Senses AI</span></button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="platform-card"><span class="eyebrow">PLATFORM TARGET</span><strong>PureDarwin</strong><span>Darwin 25.5 · 2026.12</span><small>Compatibility not yet validated</small></div>
+          <button class="nav-entry about-link" id="about-sidebar">ⓘ <span>About this desktop</span></button>
+        </div>
+      </aside>
+
+      <main class="workspace" id="workspace">
+        <div class="workspace-heading"><div><span class="eyebrow">PUREDARWIN × NORTHSTAR DESKTOP</span><h1 id="view-title">A clearer space to create.</h1><p id="view-description">A desktop experience designed above the Darwin foundation.</p></div><span class="preview-pill">SIMULATED INTERFACE</span></div>
+        <section id="view-content" class="view-content" aria-live="polite"></section>
+        <footer class="workspace-foot">NORTHSTAR Desktop · Browser preview only · No host operations are connected</footer>
+      </main>
+    </div>
+
+    <dialog id="about-dialog">
+      <div class="dialog-head"><div class="identity-symbol">N</div><button class="icon-button" id="about-close" aria-label="Close">×</button></div>
+      <span class="eyebrow">ABOUT THIS DESKTOP</span>
+      <h2>NORTHSTAR Desktop</h2>
+      <p>A proposed desktop and workspace layer above PureDarwin. PureDarwin remains the operating-system foundation.</p>
+      <dl><div><dt>Target</dt><dd>PureDarwin 2026.12 / Darwin 25.5</dd></div><div><dt>Architectures</dt><dd>x86_64 and arm64-virt (separate validation)</dd></div><div><dt>Runtime</dt><dd>Static browser preview</dd></div><div><dt>Native adapters</dt><dd>Not implemented</dd></div></dl>
+      <button class="primary-button" id="about-done">Close</button>
+    </dialog>
+  </div>
+</body>
+</html>
