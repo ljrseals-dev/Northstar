@@ -35,7 +35,8 @@ int main(void){
     assert(ns_health_report(NULL, 1) == NS_ERR_RANGE);
     assert(ns_health_report(&m, 2) == NS_ERR_RANGE);
     assert(ns_finalize(NULL) == NS_ERR_RANGE);
-    m=fresh(); assert(ns_txn_begin(&m, (ns_slot)2, 3) == NS_ERR_RANGE);\n    assert(ns_txn_begin(&m, (ns_slot)-1, 3) == NS_ERR_RANGE);
+    m=fresh(); assert(ns_txn_begin(&m, (ns_slot)2, 3) == NS_ERR_RANGE);
+    assert(ns_txn_begin(&m, (ns_slot)-1, 3) == NS_ERR_RANGE);
     /* illegal calls rejected */
     m=fresh(); assert(ns_health_report(&m,1)==NS_ERR_TRANSITION); assert(ns_txn_activate(&m)==NS_ERR_TRANSITION);
     assert(ns_txn_begin(&m,NS_SLOT_B,0)==NS_ERR_RANGE);
