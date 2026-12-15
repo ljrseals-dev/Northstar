@@ -54,16 +54,15 @@ make -C native test
 
 On Darwin, `make all` also compiles the Mach service and client. On Linux, only the portable status CLI and contract test are built; the provider reports `unsupported`.
 
-GitHub Actions tests Ubuntu and macOS. macOS CI validates compilation against the runner SDK, not PureDarwin itself. PureDarwin 2026.12 x86_64 and arm64-virt must still be built and tested independently.
+GitHub Actions builds and tests on Ubuntu and macOS. On macOS it also substitutes the LaunchAgent template, validates it with `plutil`, bootstraps the per-user job, and performs a real Mach request/reply through the client. This validates the runner's Darwin environment, not PureDarwin itself. PureDarwin 2026.12 x86_64 and arm64-virt must still be built and tested independently.
 
 ## Next integration gates
 
-1. Complete macOS CI and inspect compiler output for both Mach IPC binaries.
-2. Package the service plist with a resolved executable path and validate it using the target's `plutil`.
-3. Test launchd activation, bootstrap registration, and request/reply on PureDarwin x86_64.
-4. Repeat on PureDarwin arm64-virt; do not infer architecture parity from macOS CI.
-5. Connect the Control Center only through a separately reviewed native bridge; do not expose arbitrary Mach operations to the browser.
-6. Keep update, rollback, repair, install, shutdown, and restart actions unavailable until their separate authorization and fault-test gates pass.
+1. Run launchd activation, bootstrap registration, and request/reply on PureDarwin x86_64.
+2. Repeat on PureDarwin arm64-virt; do not infer architecture parity from macOS CI.
+3. Add a PureDarwin Nix package with immutable paths and service lifecycle integration.
+4. Connect the Control Center only through a separately reviewed native bridge; do not expose arbitrary Mach operations to the browser.
+5. Keep update, rollback, repair, install, shutdown, and restart actions unavailable until their separate authorization and fault-test gates pass.
 
 ## Serpantinum reference and licensing boundary
 
