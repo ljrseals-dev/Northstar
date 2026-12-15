@@ -11,7 +11,7 @@ int main(int argc, char **argv) {
     else if (strcmp(argv[2], "rolling-back") == 0) state = NS_ROLLING_BACK;
     else return 2;
 
-    ns_marker marker = {1, (uint8_t)state, NS_SLOT_A,
+    ns_marker marker = {state == NS_STABLE ? 1u : 2u, (uint8_t)state, NS_SLOT_A,
                         state == NS_STABLE ? NS_SLOT_A : NS_SLOT_B,
                         0, 3, 0};
     uint8_t bytes[NS_MARKER_SIZE];
