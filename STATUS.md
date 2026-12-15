@@ -4,7 +4,7 @@ This file reports evidence, not aspirations. “VERIFIED” is scoped to the exa
 
 | Component | Status | Evidence / boundary |
 |---|---|---|
-| NST1 marker encode/decode, CRC and range validation | VERIFIED (host only) | Existing host test sources; not PureDarwin-tested. |
+| NST1 marker encode/decode, CRC and range validation | VERIFIED (host only) | Host tests; codec source isolated in `src/marker_codec.c`; freestanding compile target added but NOT RUN. |
 | Dual-copy highest-valid-sequence selection | VERIFIED (host only) | Existing host test sources; no ESP/UEFI storage semantics established. |
 | Transaction state machine | VERIFIED (simulation only) | Host transaction/fuzz simulation; not a bootloader or real boot test. |
 | Status / rollback-check CLI | VERIFIED (host only) | CLI harness source exists; target-platform execution not established. |
