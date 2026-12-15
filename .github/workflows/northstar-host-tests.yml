@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - "recovery/**"
+      - "build/**"
   pull_request:
     branches:
       - main
