@@ -1,4 +1,5 @@
-/* NORTHSTAR boot-state marker: pure logic, no OS dependencies. */
+/* NORTHSTAR marker types and codec API. The NST1 codec has no OS dependencies.
+ * File-backed helpers declared below are host/POSIX code, not EFI interfaces. */
 #ifndef NORTHSTAR_BOOT_STATE_H
 #define NORTHSTAR_BOOT_STATE_H
 #include <stdint.h>
@@ -28,8 +29,8 @@ void ns_marker_encode(const ns_marker *m, uint8_t buf[NS_MARKER_SIZE]);
 ns_err ns_marker_decode(const uint8_t *buf, size_t len, ns_marker *m);
 /* Purpose: check a state transition is legal. In: from,to. Out: NS_OK/NS_ERR_TRANSITION. */
 ns_err ns_transition_ok(ns_state from, ns_state to);
-/* Purpose: pick the valid copy with highest seq (torn-write tolerance).
- * In: paths of two marker copies. Out: m; NS_ERR_NONE if neither valid. */
+/* Host/POSIX helper only: pick the valid file copy with highest seq.
+ * Not an EFI/ESP API. In: paths of two marker copies. Out: m; NS_ERR_NONE if neither valid. */
 ns_err ns_marker_load_best(const char *pa, const char *pb, ns_marker *m);
 const char *ns_state_name(ns_state s);
 const char *ns_err_name(ns_err e);
