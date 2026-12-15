@@ -66,18 +66,18 @@ int main() {
                          static_cast<unsigned char>(message.reply.message.json[0]))
                   << "\n";
 
-        if (message.reply.header.msgh_id != northstar::kStatusReplyMessageId ||
-            message.reply.protocol_version != northstar::kStatusProtocolVersion ||
-            message.reply.result != northstar::kStatusResultOk) {
+        if (message.reply.message.header.msgh_id != northstar::kStatusReplyMessageId ||
+            message.reply.message.protocol_version != northstar::kStatusProtocolVersion ||
+            message.reply.message.result != northstar::kStatusResultOk) {
             std::cerr << "NORTHSTAR status service returned an invalid response\n";
             exit_code = 1;
         } else {
-            message.reply.json[sizeof(message.reply.json) - 1] = '\0';
-            if (message.reply.json[0] == '\0') {
+            message.reply.message.json[sizeof(message.reply.message.json) - 1] = '\0';
+            if (message.reply.message.json[0] == '\0') {
                 std::cerr << "NORTHSTAR status response was empty\n";
                 exit_code = 1;
             } else {
-                std::cout << message.reply.json << '\n';
+                std::cout << message.reply.message.json << '\n';
             }
         }
     }
