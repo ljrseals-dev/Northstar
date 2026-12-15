@@ -33,4 +33,4 @@ jobs:
             -maccumulate-outgoing-args -mno-avx -Wall -Wextra -Werror \
             -DEFI_FUNCTION_WRAPPER -DCONFIG_x86_64 \
             -Iinclude -Ignu-efi/inc -Ignu-efi/inc/x86_64 \
-            -fsyntax-only src/gnu_efi_storage.c
+            -fsyntax-only src/gnu_efi_storage.c src/uefi_path.c
