@@ -13,7 +13,9 @@ The package contains:
 - this project README;
 - an A/B slot and update architecture diagram;
 - a transaction and boot-state diagram;
-- integration notes and acceptance gates.
+- integration notes and acceptance gates;
+- a self-contained NORTHSTAR Desktop browser preview and Control Center under [`desktop/`](desktop/);
+- the desktop/native-adapter boundary and verification record in [`docs/NORTHSTAR-DESKTOP-INTEGRATION.md`](docs/NORTHSTAR-DESKTOP-INTEGRATION.md).
 
 The diagrams are explanatory design assets, not evidence that the components already exist.
 
