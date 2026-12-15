@@ -148,7 +148,7 @@ No A/B design can guarantee recovery from every failure. Both slots may be corru
 
 - Desktop browser preview: **implemented and merged to `main`** (PR #1)
 - Native read-only Darwin system provider: **implemented on integration branch; CI validation pending**
-- Per-user launchd/XPC status service and client: **written; macOS/PureDarwin runtime validation pending**
+- Per-user launchd/Mach IPC status service and client: **written; macOS/PureDarwin runtime validation pending**
 - PureDarwin source fork and Nix integration: **not yet implemented**
 - Bootable NORTHSTAR image: **not implemented**
 - PureDarwin x86_64 / arm64-virt QEMU boot tests: **NOT RUN**
