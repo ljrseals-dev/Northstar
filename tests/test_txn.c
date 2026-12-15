@@ -58,6 +58,9 @@ int main(void){
         }
         assert(m.candidate==m.active && m.attempts==0);
     }
+    assert(ns_marker_save(NULL, "/tmp/mb", &m) == NS_ERR_RANGE);
+    assert(ns_marker_save("/tmp/ma", NULL, &m) == NS_ERR_RANGE);
+    assert(ns_marker_save("/tmp/ma", "/tmp/ma", &m) == NS_ERR_RANGE);
     /* persistence: alternate copies; torn newer copy falls back to previous */
     remove("/tmp/ta");remove("/tmp/tb");
     m=fresh(); assert(ns_marker_save("/tmp/ta","/tmp/tb",&m)==NS_OK && m.seq==1);
