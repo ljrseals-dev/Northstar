@@ -11,7 +11,7 @@ documented-but-unexecuted procedures, insufficient evidence, and unimplemented w
 
 | Component | Status |
 |---|---|
-| NST1 marker encode/decode/CRC and dual-copy selection | Host-side tests; not PureDarwin-verified |
+| NST1 marker encode/decode/CRC and dual-copy selection | Host-side tests; portable codec separated from host file I/O |
 | Transaction state machine | Host simulation only |
 | POSIX dual-copy persistence | Implemented in prototype; target filesystem semantics NOT RUN |
 | Status / rollback-check CLI | Host-side component; not a boot-chain component |
@@ -30,8 +30,10 @@ marker or slot contents.
 
 ## Build and test
 
-`make test` runs the repository's host-side tests. Results must always be labeled with
-the actual host platform and exact commit. See [CONTRIBUTING.md](CONTRIBUTING.md).
+`make test` runs the repository's host-side tests. `make all` also includes a
+freestanding compile check for the isolated marker codec; this is a compiler-boundary
+check only, not an EFI build or boot test. Results must always be labeled with the
+actual host platform and exact commit. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Engineering documents
 
