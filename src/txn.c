@@ -1,0 +1,79 @@
+#include "northstar/txn.h"
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+
+/* Purpose: apply a checked state change. In: m,to. Out: NS_OK or NS_ERR_TRANSITION. */
+static ns_err move(ns_marker *m, ns_state to) {
+    ns_err e = ns_transition_ok((ns_state)m->state, to);
+    if (e == NS_OK) m->state = to;
+    return e;
+}
+
+ns_err ns_txn_begin(ns_marker *m, ns_slot c, uint8_t max) {
+    if (max < 1 || max > 8 || c == m->active) return NS_ERR_RANGE;
+    ns_err e = move(m, NS_STAGING);
+    if (e != NS_OK) return e;
+    m->candidate = c; m->attempts = 0; m->good_boots = 0; m->max_attempts = max;
+    return NS_OK;
+}
+ns_err ns_txn_activate(ns_marker *m) {
+    if (m->state != NS_STAGING) return NS_ERR_TRANSITION;
+    m->attempts = 0; m->good_boots = 0;
+    return move(m, NS_PENDING);
+}
+ns_err ns_txn_abort_staging(ns_marker *m) {
+    if (m->state != NS_STAGING) return NS_ERR_TRANSITION;
+    return move(m, NS_STABLE);
+}
+
+ns_slot ns_boot_select(ns_marker *m) {
+    switch (m->state) {
+    case NS_PENDING: case NS_PROBATION:
+        if (m->attempts >= m->max_attempts) { move(m, NS_ROLLING_BACK); return (ns_slot)m->active; }
+        m->attempts++;
+        return (ns_slot)m->candidate;
+    case NS_COMMITTING: return (ns_slot)m->candidate;   /* already proven healthy twice */
+    default: return (ns_slot)m->active;                 /* STABLE, STAGING, ROLLING_BACK */
+    }
+}
+
+ns_err ns_health_report(ns_marker *m, int pass) {
+    if (m->state != NS_PENDING && m->state != NS_PROBATION) return NS_ERR_TRANSITION;
+    if (!pass) return move(m, NS_ROLLING_BACK);
+    if (m->state == NS_PENDING) { m->good_boots = 1; return move(m, NS_PROBATION); }
+    if (m->good_boots < 255) m->good_boots++;
+    return m->good_boots >= 2 ? move(m, NS_COMMITTING) : NS_OK;
+}
+
+ns_err ns_finalize(ns_marker *m) {
+    if (m->state == NS_STABLE) return NS_OK;
+    if (m->state == NS_COMMITTING) m->active = m->candidate;
+    else if (m->state != NS_ROLLING_BACK) return NS_ERR_TRANSITION;
+    m->state = NS_STABLE; m->candidate = m->active; m->attempts = 0; m->good_boots = 0;
+    return NS_OK;
+}
+
+/* Purpose: read seq of a copy, or -1 if missing/invalid. In: path. Out: seq or -1 (as long). */
+static long seq_of(const char *p) {
+    ns_marker t; FILE *f = fopen(p, "rb"); uint8_t b[NS_MARKER_SIZE + 1];
+    if (!f) return -1;
+    size_t n = fread(b, 1, sizeof b, f); fclose(f);
+    return ns_marker_decode(b, n, &t) == NS_OK ? (long)t.seq : -1;
+}
+
+ns_err ns_marker_save(const char *pa, const char *pb, ns_marker *m) {
+    long sa = seq_of(pa), sb = seq_of(pb);
+    const char *target = sa <= sb ? pa : pb;      /* overwrite the older/invalid copy */
+    long top = sa > sb ? sa : sb;
+    m->seq = (uint32_t)(top < 0 ? 1 : top + 1);
+    uint8_t buf[NS_MARKER_SIZE]; ns_marker_encode(m, buf);
+    char tmp[4096];
+    if (snprintf(tmp, sizeof tmp, "%s.tmp", target) >= (int)sizeof tmp) return NS_ERR_IO;
+    FILE *f = fopen(tmp, "wb");
+    if (!f) return NS_ERR_IO;
+    int ok = fwrite(buf, 1, sizeof buf, f) == sizeof buf && fflush(f) == 0 && fsync(fileno(f)) == 0;
+    if (fclose(f) != 0) ok = 0;
+    if (!ok || rename(tmp, target) != 0) { remove(tmp); return NS_ERR_IO; }
+    return NS_OK;
+}

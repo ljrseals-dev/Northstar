@@ -1,9 +1,12 @@
-CFLAGS ?= -std=c11 -Wall -Wextra -Werror -O2 -Iinclude
-all: build/northstar build/test_boot_state
-build/northstar: cli/northstar.c src/boot_state.c | build
+CFLAGS ?= -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -O2 -Iinclude
+LIB = src/boot_state.c src/txn.c
+all: build/northstar build/test_boot_state build/test_txn
+build/northstar: cli/northstar.c $(LIB) | build
 	$(CC) $(CFLAGS) $^ -o $@
-build/test_boot_state: tests/test_boot_state.c src/boot_state.c | build
+build/test_boot_state: tests/test_boot_state.c $(LIB) | build
+	$(CC) $(CFLAGS) $^ -o $@
+build/test_txn: tests/test_txn.c $(LIB) | build
 	$(CC) $(CFLAGS) $^ -o $@
 build: ; mkdir -p build
-test: all ; build/test_boot_state
+test: all ; build/test_boot_state && build/test_txn
 clean: ; rm -rf build
