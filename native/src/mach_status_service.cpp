@@ -3,6 +3,7 @@
 
 #include <servers/bootstrap.h>
 
+#include <cstdio>
 #include <cstring>
 #include <string>
 
@@ -12,6 +13,7 @@ void send_reply(const northstar::StatusRequestMessage& request,
                 std::uint32_t result,
                 const std::string& json) {
     if (request.header.msgh_remote_port == MACH_PORT_NULL) {
+        std::fprintf(stderr, "NORTHSTAR: request has no reply port\n");
         return;
     }
 
@@ -28,8 +30,12 @@ void send_reply(const northstar::StatusRequestMessage& request,
         std::strncpy(reply.json, json.c_str(), sizeof(reply.json) - 1);
     }
 
-    (void)mach_msg(&reply.header, MACH_SEND_MSG, reply.header.msgh_size, 0,
-                   MACH_PORT_NULL, MACH_MSG_TIMEOUT_NONE, MACH_PORT_NULL);
+    const kern_return_t sent = mach_msg(
+        &reply.header, MACH_SEND_MSG, reply.header.msgh_size, 0,
+        MACH_PORT_NULL, MACH_MSG_TIMEOUT_NONE, MACH_PORT_NULL);
+    if (sent != KERN_SUCCESS) {
+        std::fprintf(stderr, "NORTHSTAR: Mach reply send failed: %d\n", sent);
+    }
 }
 
 } // namespace
@@ -39,6 +45,8 @@ int main() {
     const kern_return_t check_in = bootstrap_check_in(
         bootstrap_port, northstar::kStatusMachService, &service_port);
     if (check_in != KERN_SUCCESS) {
+        std::fprintf(stderr, "NORTHSTAR: bootstrap_check_in failed: %d\n",
+                     check_in);
         return 1;
     }
 
@@ -49,8 +57,16 @@ int main() {
             MACH_MSG_TIMEOUT_NONE, MACH_PORT_NULL);
 
         if (received != KERN_SUCCESS) {
+            std::fprintf(stderr, "NORTHSTAR: Mach receive failed: %d\n",
+                         received);
             continue;
         }
+
+        std::fprintf(stderr,
+                     "NORTHSTAR: request id=%d size=%u version=%u operation=%u reply_port=%u\n",
+                     request.header.msgh_id, request.header.msgh_size,
+                     request.protocol_version, request.operation,
+                     request.header.msgh_remote_port);
 
         if (request.header.msgh_id != northstar::kStatusRequestMessageId ||
             request.header.msgh_size != sizeof(request) ||
