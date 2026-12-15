@@ -7,7 +7,7 @@ build/test_boot_state: tests/test_boot_state.c $(LIB) | build
 	$(CC) $(CFLAGS) $^ -o $@
 build/test_txn: tests/test_txn.c $(LIB) | build
 	$(CC) $(CFLAGS) $^ -o $@
-build/test_efi_storage: tests/test_efi_storage.c src/marker_codec.c src/efi_storage.c src/txn.c src/loader_policy.c | build
+build/test_efi_storage: tests/test_efi_storage.c src/marker_codec.c src/boot_state.c src/efi_storage.c src/txn.c src/loader_policy.c | build
 	$(CC) $(CFLAGS) $^ -o $@
 build/test_uefi_path: tests/test_uefi_path.c src/uefi_path.c include/northstar/uefi_path.h | build
 	$(CC) $(CFLAGS) tests/test_uefi_path.c src/uefi_path.c -o $@
