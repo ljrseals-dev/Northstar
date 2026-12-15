@@ -13,30 +13,30 @@ static file_t *find(fake_t *f, const char *path) {
     for (i=0;i<2;i++) if (f->files[i].path && strcmp(f->files[i].path,path)==0) return &f->files[i];
     return 0;
 }
-static int op_read(void *ctx,const char *p,void **out) {
+static uintptr_t op_read(void *ctx,const char *p,void **out) {
     fake_t*f=ctx; file_t*x=find(f,p); handle_t*h;
     if(!x||!x->exists)return 1;
     h=calloc(1,sizeof(*h)); if(!h)return 1; h->file=x; *out=h; return 0;
 }
-static int op_write(void *ctx,const char *p,void **out) {
+static uintptr_t op_write(void *ctx,const char *p,void **out) {
     fake_t*f=ctx; file_t*x=find(f,p); handle_t*h;
     if(!x)return 1; h=calloc(1,sizeof(*h)); if(!h)return 1;
     x->exists=1; x->size=0; h->file=x; h->writing=1; *out=h; return 0;
 }
-static int op_read_bytes(void *ctx,void *v,uint8_t*b,size_t cap,size_t*n) {
+static uintptr_t op_read_bytes(void *ctx,void *v,uint8_t*b,size_t cap,size_t*n) {
     fake_t*f=ctx; handle_t*h=v; size_t left;
     if(f->fail_readback && f->flushed && h->file->size==NS_MARKER_SIZE && h->pos==0) return 1;
     left=h->file->size-h->pos; *n=left<cap?left:cap;
     memcpy(b,h->file->data+h->pos,*n); h->pos+=*n; return 0;
 }
-static int op_write_bytes(void *ctx,void *v,const uint8_t*b,size_t len,size_t*n) {
+static uintptr_t op_write_bytes(void *ctx,void *v,const uint8_t*b,size_t len,size_t*n) {
     fake_t*f=ctx; handle_t*h=v;
     if(f->fail_write)return 1;
     *n=len>5?5:len; memcpy(h->file->data+h->pos,b,*n); h->pos+=*n;
     if(h->pos>h->file->size)h->file->size=h->pos; return 0;
 }
-static int op_flush(void *ctx,void *v) { fake_t*f=ctx; (void)v; f->flushed=1; return f->fail_flush; }
-static int op_close(void *ctx,void *v) { (void)ctx; free(v); return 0; }
+static uintptr_t op_flush(void *ctx,void *v) { fake_t*f=ctx; (void)v; f->flushed=1; return f->fail_flush; }
+static uintptr_t op_close(void *ctx,void *v) { (void)ctx; free(v); return 0; }
 
 int main(void) {
     fake_t f={0}; ns_storage_ops ops={op_read,op_write,op_read_bytes,op_write_bytes,op_flush,op_close};
