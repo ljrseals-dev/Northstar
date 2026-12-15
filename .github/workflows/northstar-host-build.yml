@@ -1,0 +1,56 @@
+name: NORTHSTAR host build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  host-build:
+    name: host build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Capture host build and test evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          {
+            echo "project=NORTHSTAR"
+            echo "scope=host-only"
+            echo "runner_os=${{ matrix.os }}"
+            echo "github_sha=${GITHUB_SHA}"
+            echo "checkout_head=$(git rev-parse HEAD)"
+            echo "branch=${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
+            echo "system:"
+            uname -a
+            echo "compiler:"
+            cc --version
+            echo "make:"
+            make --version
+            echo "command=make clean"
+            make clean
+            echo "command=make all"
+            make all
+            echo "command=make test"
+            make test
+            echo "result=PASS"
+          } 2>&1 | tee evidence/northstar-host-build.log
+          shasum -a 256 evidence/northstar-host-build.log > evidence/northstar-host-build.log.sha256
+      - name: Upload host evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: northstar-host-evidence-${{ matrix.os }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30
