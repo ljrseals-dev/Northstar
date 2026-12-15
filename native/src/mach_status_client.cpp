@@ -3,7 +3,6 @@
 #include <servers/bootstrap.h>
 
 #include <iostream>
-#include <string>
 
 namespace {
 
@@ -52,20 +51,28 @@ int main() {
     if (result != KERN_SUCCESS) {
         std::cerr << "NORTHSTAR status request failed (" << result << ")\n";
         exit_code = 2;
-    } else if (message.reply.header.msgh_id !=
-                   northstar::kStatusReplyMessageId ||
-               message.reply.protocol_version !=
-                   northstar::kStatusProtocolVersion ||
-               message.reply.result != northstar::kStatusResultOk) {
-        std::cerr << "NORTHSTAR status service returned an invalid response\n";
-        exit_code = 1;
     } else {
-        message.reply.json[sizeof(message.reply.json) - 1] = '\0';
-        if (message.reply.json[0] == '\0') {
-            std::cerr << "NORTHSTAR status response was empty\n";
+        std::cerr << "NORTHSTAR: reply id=" << message.reply.header.msgh_id
+                  << " size=" << message.reply.header.msgh_size
+                  << " version=" << message.reply.protocol_version
+                  << " result=" << message.reply.result
+                  << " json_first=" << static_cast<unsigned int>(
+                         static_cast<unsigned char>(message.reply.json[0]))
+                  << "\n";
+
+        if (message.reply.header.msgh_id != northstar::kStatusReplyMessageId ||
+            message.reply.protocol_version != northstar::kStatusProtocolVersion ||
+            message.reply.result != northstar::kStatusResultOk) {
+            std::cerr << "NORTHSTAR status service returned an invalid response\n";
             exit_code = 1;
         } else {
-            std::cout << message.reply.json << '\n';
+            message.reply.json[sizeof(message.reply.json) - 1] = '\0';
+            if (message.reply.json[0] == '\0') {
+                std::cerr << "NORTHSTAR status response was empty\n";
+                exit_code = 1;
+            } else {
+                std::cout << message.reply.json << '\n';
+            }
         }
     }
 
