@@ -11,7 +11,7 @@ UNAME_S := $(shell uname -s)
 
 all: $(CLI)
 ifeq ($(UNAME_S),Darwin)
-all: $(BUILD_DIR)/northstar-system-status-service $(BUILD_DIR)/northstar-system-status-xpc
+all: $(BUILD_DIR)/northstar-system-status-service $(BUILD_DIR)/northstar-system-status-ipc
 endif
 
 $(BUILD_DIR):
@@ -24,11 +24,11 @@ $(TEST): $(COMMON) tests/system_snapshot_test.cpp include/northstar/system_snaps
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(COMMON) tests/system_snapshot_test.cpp -o $@
 
 ifeq ($(UNAME_S),Darwin)
-$(BUILD_DIR)/northstar-system-status-service: $(COMMON) src/xpc_status_service.cpp include/northstar/system_snapshot.hpp include/northstar/xpc_status_protocol.hpp | $(BUILD_DIR)
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -fblocks $(COMMON) src/xpc_status_service.cpp -lxpc -ldispatch -o $@
+$(BUILD_DIR)/northstar-system-status-service: $(COMMON) src/mach_status_service.cpp include/northstar/system_snapshot.hpp include/northstar/mach_status_protocol.hpp | $(BUILD_DIR)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(COMMON) src/mach_status_service.cpp -o $@
 
-$(BUILD_DIR)/northstar-system-status-xpc: src/xpc_status_client.cpp include/northstar/xpc_status_protocol.hpp | $(BUILD_DIR)
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -fblocks src/xpc_status_client.cpp -lxpc -ldispatch -o $@
+$(BUILD_DIR)/northstar-system-status-ipc: src/mach_status_client.cpp include/northstar/mach_status_protocol.hpp | $(BUILD_DIR)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) src/mach_status_client.cpp -o $@
 endif
 
 test: $(TEST)
