@@ -9,6 +9,7 @@ This file reports evidence, not aspirations. “VERIFIED” is scoped to the exa
 | Transaction state machine | VERIFIED (simulation only) | Host transaction/fuzz simulation; not a bootloader or real boot test. |
 | Status / rollback-check CLI | VERIFIED (host only) | CLI harness source exists; target-platform execution not established. |
 | POSIX marker persistence | DOCUMENTED NOT EXECUTED | File write/fsync/rename/parent-directory-fsync contract; target filesystem behavior not validated. |
+| GNU-EFI `EFI_FILE_PROTOCOL` storage adapter | DOCUMENTED NOT EXECUTED | Isolated callback binding and bounded path validator added on PR #10; x86_64 syntax check is not a link, firmware run, or durability test. |
 | ESP/FAT marker storage | INSUFFICIENT EVIDENCE | No measured atomicity or durability contract. |
 | UEFI variable marker storage | INSUFFICIENT EVIDENCE | No OVMF power-loss, capacity, or atomicity measurements. |
 | xnu-loader marker read / durable attempt update | NOT IMPLEMENTED | Requires upstream interface study and QEMU measurements. |
