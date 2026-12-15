@@ -42,6 +42,7 @@ actual host platform and exact commit. See [CONTRIBUTING.md](CONTRIBUTING.md).
 - [Recovery assurance](docs/RECOVERY-ASSURANCE.md)
 - [Boot integration questions](docs/BOOT-INTEGRATION.md)
 - [UEFI loader integration contract](docs/UEFI-LOADER-INTEGRATION.md)
+- [Pinned xnu-loader source review](docs/XNU-LOADER-PINNED-SOURCE-REVIEW.md)
 - [PureDarwin 2026.12 pinned procedure](docs/PURE-DARWIN-2026.12.md)
 - [Contributing and test-claim rules](CONTRIBUTING.md)
 
