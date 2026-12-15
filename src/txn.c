@@ -14,7 +14,7 @@ static ns_err move(ns_marker *m, ns_state to) {
 }
 
 ns_err ns_txn_begin(ns_marker *m, ns_slot c, uint8_t max) {
-    if (!m || max < 1 || max > 8 || c > NS_SLOT_B || c == m->active) return NS_ERR_RANGE;
+    if (!m || max < 1 || max > 8 || (c != NS_SLOT_A && c != NS_SLOT_B) || c == m->active) return NS_ERR_RANGE;
     ns_err e = move(m, NS_STAGING);
     if (e != NS_OK) return e;
     m->candidate = c; m->attempts = 0; m->good_boots = 0; m->max_attempts = max;
