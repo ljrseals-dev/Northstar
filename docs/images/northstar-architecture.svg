@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="820" viewBox="0 0 1400 820">
+<defs>
+ <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#334155"/></marker>
+ <style>
+  .heading{font:700 34px Arial,sans-serif;fill:#0f172a}
+  .sub{font:18px Arial,sans-serif;fill:#475569}
+  .nt{font:700 21px Arial,sans-serif;fill:#0f172a}
+  .body{font:16px Arial,sans-serif;fill:#1e293b}
+  .foot{font:14px Arial,sans-serif;fill:#64748b}
+  .arrow{stroke:#334155;stroke-width:3;fill:none;marker-end:url(#arrow)}
+ </style>
+</defs>
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<text x="56" y="64" class="heading">NORTHSTAR system architecture</text>
+<text x="56" y="98" class="sub">A/B immutable system slots with authenticated staging, boot-owned fallback, and separate persistent data</text>
+<path class="arrow" d="M230,205 L1135,460"/>
+<text x="682" y="322" text-anchor="middle" class="foot">verify then stage</text>
+<path class="arrow" d="M265,460 L700,205"/>
+<text x="482" y="322" text-anchor="middle" class="foot">known-good</text>
+<path class="arrow" d="M1135,460 L700,205"/>
+<text x="918" y="322" text-anchor="middle" class="foot">candidate</text>
+<path class="arrow" d="M700,205 L1170,205"/>
+<text x="935" y="195" text-anchor="middle" class="foot">probation boot</text>
+<path class="arrow" d="M265,460 L700,675"/>
+<path class="arrow" d="M1135,460 L700,675"/>
+<rect x="520" y="145" width="360" height="120" rx="18" fill="#dbeafe" stroke="#64748b" stroke-width="2"/>
+<text x="542" y="183" class="nt">UEFI / boot selector</text>
+<text x="542" y="217" class="body">Bounded attempt state</text>
+<text x="542" y="242" class="body">Select candidate or known-good</text>
+<rect x="100" y="390" width="330" height="140" rx="18" fill="#dcfce7" stroke="#64748b" stroke-width="2"/>
+<text x="122" y="428" class="nt">System slot A</text>
+<text x="122" y="462" class="body">Immutable while active</text>
+<text x="122" y="487" class="body">Known-good fallback</text>
+<rect x="970" y="390" width="330" height="140" rx="18" fill="#fef3c7" stroke="#64748b" stroke-width="2"/>
+<text x="992" y="428" class="nt">System slot B</text>
+<text x="992" y="462" class="body">Inactive staging target</text>
+<text x="992" y="487" class="body">Hash-verified before activation</text>
+<rect x="520" y="620" width="360" height="110" rx="18" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<text x="542" y="658" class="nt">Persistent DATA</text>
+<text x="542" y="692" class="body">User state and compatible migrations</text>
+<rect x="80" y="145" width="300" height="120" rx="18" fill="#ede9fe" stroke="#64748b" stroke-width="2"/>
+<text x="102" y="183" class="nt">Update trust</text>
+<text x="102" y="217" class="body">TUF-style metadata</text>
+<text x="102" y="242" class="body">Freshness + signature checks</text>
+<rect x="1020" y="145" width="300" height="120" rx="18" fill="#fee2e2" stroke="#64748b" stroke-width="2"/>
+<text x="1042" y="183" class="nt">Health / MAPE-K</text>
+<text x="1042" y="217" class="body">Bounded probes</text>
+<text x="1042" y="242" class="body">Policy-limited actions</text>
+<text x="56" y="786" class="foot">NORTHSTAR design illustration — proposed architecture, not an implementation claim.</text></svg>

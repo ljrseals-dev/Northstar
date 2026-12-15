@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="820" viewBox="0 0 1400 820">
+<defs>
+ <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#334155"/></marker>
+ <style>
+  .heading{font:700 34px Arial,sans-serif;fill:#0f172a}
+  .sub{font:18px Arial,sans-serif;fill:#475569}
+  .nt{font:700 21px Arial,sans-serif;fill:#0f172a}
+  .body{font:16px Arial,sans-serif;fill:#1e293b}
+  .foot{font:14px Arial,sans-serif;fill:#64748b}
+  .arrow{stroke:#334155;stroke-width:3;fill:none;marker-end:url(#arrow)}
+ </style>
+</defs>
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<text x="56" y="64" class="heading">NORTHSTAR transaction state machine</text>
+<text x="56" y="98" class="sub">Every transition must be durable, bounded, and recoverable after interruption</text>
+<path class="arrow" d="M680,170 L680,340"/>
+<text x="680" y="245" text-anchor="middle" class="foot">update requested</text>
+<path class="arrow" d="M680,340 L680,510"/>
+<text x="680" y="415" text-anchor="middle" class="foot">verified + activated</text>
+<path class="arrow" d="M680,510 L1150,680"/>
+<text x="915" y="585" text-anchor="middle" class="foot">health policy passes</text>
+<path class="arrow" d="M1150,680 L680,170"/>
+<text x="915" y="415" text-anchor="middle" class="foot">terminal state</text>
+<path class="arrow" d="M680,510 L250,680"/>
+<text x="465" y="585" text-anchor="middle" class="foot">health fails / attempts exhausted</text>
+<path class="arrow" d="M250,680 L680,170"/>
+<text x="465" y="415" text-anchor="middle" class="foot">fallback confirmed</text>
+<rect x="500" y="120" width="360" height="100" rx="18" fill="#dcfce7" stroke="#64748b" stroke-width="2"/>
+<text x="522" y="158" class="nt">STABLE</text>
+<text x="522" y="192" class="body">Current slot is committed</text>
+<rect x="500" y="290" width="360" height="100" rx="18" fill="#dbeafe" stroke="#64748b" stroke-width="2"/>
+<text x="522" y="328" class="nt">STAGING</text>
+<text x="522" y="362" class="body">Verify metadata; write inactive slot</text>
+<rect x="500" y="460" width="360" height="100" rx="18" fill="#fef3c7" stroke="#64748b" stroke-width="2"/>
+<text x="522" y="498" class="nt">PENDING / PROBATION</text>
+<text x="522" y="532" class="body">Candidate boot; bounded health checks</text>
+<rect x="980" y="630" width="340" height="100" rx="18" fill="#dcfce7" stroke="#64748b" stroke-width="2"/>
+<text x="1002" y="668" class="nt">COMMITTING</text>
+<text x="1002" y="702" class="body">Persist new known-good slot</text>
+<rect x="80" y="630" width="340" height="100" rx="18" fill="#fee2e2" stroke="#64748b" stroke-width="2"/>
+<text x="102" y="668" class="nt">ROLLING_BACK</text>
+<text x="102" y="702" class="body">Select previous known-good slot</text>
+<text x="56" y="786" class="foot">NORTHSTAR design illustration — proposed architecture, not an implementation claim.</text></svg>
