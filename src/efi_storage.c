@@ -14,11 +14,16 @@ static ns_err read_marker(const ns_storage_ops *ops, void *context,
     uint8_t extra = 0;
     size_t count = 0;
     ns_err result = NS_ERR_IO;
+    uintptr_t status;
 
-    if (ops->open_read(context, path, &handle) == NS_STORAGE_NOT_FOUND)
+    status = ops->open_read(context, path, &handle);
+    if (status == NS_STORAGE_NOT_FOUND)
         return NS_ERR_NONE;
-    if (handle == 0)
+    if (status != 0 || handle == 0) {
+        if (handle != 0)
+            (void)ops->close(context, handle);
         return NS_ERR_IO;
+    }
 
     while (total < NS_MARKER_SIZE) {
         count = 0;
@@ -50,7 +55,7 @@ done:
 
 static int path_equal(const char *a, const char *b) {
     size_t i = 0;
-    while (a[i] != '\\0' && b[i] != '\\0') {
+    while (a[i] != 0 && b[i] != 0) {
         if (a[i] != b[i])
             return 0;
         ++i;
