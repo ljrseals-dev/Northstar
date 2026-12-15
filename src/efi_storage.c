@@ -17,8 +17,11 @@ static ns_err read_marker(const ns_storage_ops *ops, void *context,
     uintptr_t status;
 
     status = ops->open_read(context, path, &handle);
-    if (status == NS_STORAGE_NOT_FOUND)
+    if (status == NS_STORAGE_NOT_FOUND) {
+        if (handle != 0 && ops->close(context, handle) != 0)
+            return NS_ERR_IO;
         return NS_ERR_NONE;
+    }
     if (status != 0 || handle == 0) {
         if (handle != 0)
             (void)ops->close(context, handle);
