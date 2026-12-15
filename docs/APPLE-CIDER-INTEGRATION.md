@@ -44,7 +44,7 @@ The `.github/workflows/northstar-host-build.yml` workflow runs `make clean`, `ma
 
 ## Build boundary retained
 
-The current NORTHSTAR main branch contains host-testable marker, transaction, GNU-EFI storage adapter, and persist-before-handoff policy code. PR #11's exact-head Ubuntu `make test` and GNU-EFI x86_64 syntax check were reported as passing in its PR record. The same record says macOS host tests were queued and GNU-EFI linking, QEMU/OVMF, ESP fault injection, and PureDarwin boot were NOT RUN.
+The current NORTHSTAR main branch contains host-testable marker, transaction, GNU-EFI storage adapter, and persist-before-handoff policy code. On PR #12's test merge ref `9543247a29506bfb07a56188ad385915a3010ff3`, host test workflow run #73 passed `make test` on Ubuntu and macOS; GNU-EFI 4.0.2 x86_64 syntax-check run #56 passed; and the new host build workflow run #1 passed `make clean`, `make all`, and `make test` on Ubuntu. The Ubuntu evidence artifact is SHA-256 `d54edf4d98bf2e22004b222d3f171ca1ee79d508bda1c33200a1667d345d6425`. The separate host build workflow's macOS job was still queued at the time of this update. GNU-EFI linking, QEMU/OVMF, ESP fault injection, and PureDarwin boot remain NOT RUN.
 
 The following remain separate acceptance gates:
 
