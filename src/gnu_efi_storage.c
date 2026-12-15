@@ -2,45 +2,36 @@
 #include <efilib.h>
 
 #include "northstar/gnu_efi_storage.h"
+#include "northstar/uefi_path.h"
 
-#define NS_EFI_PATH_CAPACITY 256U
+#define NS_EFI_PATH_CAPACITY NS_UEFI_PATH_CAPACITY
 
 _Static_assert(sizeof(EFI_STATUS) == sizeof(uintptr_t),
                "EFI_STATUS must preserve native-width status values");
 _Static_assert(sizeof(UINTN) == sizeof(size_t),
                "UINTN and size_t must have matching widths");
+_Static_assert(sizeof(CHAR16) == sizeof(uint16_t),
+               "CHAR16 and uint16_t must have matching widths");
 
 static EFI_FILE_PROTOCOL *storage_root(void *context) {
     return (EFI_FILE_PROTOCOL *)context;
 }
 
-/*
- * The transaction core currently carries paths as narrow strings. Restrict
- * the binding to ASCII and convert each byte to one CHAR16 code unit. Paths
- * must be absolute within the supplied root and fit the fixed local buffer.
- * This intentionally avoids allocation and locale-dependent conversion.
- */
 static EFI_STATUS make_efi_path(const char *path,
                                 CHAR16 out[NS_EFI_PATH_CAPACITY]) {
+    uint16_t units[NS_EFI_PATH_CAPACITY];
+    ns_uefi_path_result result;
     size_t i;
 
-    if (path == 0 || path[0] != '\\')
+    result = ns_uefi_path_to_utf16(path, units);
+    if (result == NS_UEFI_PATH_INVALID)
         return EFI_INVALID_PARAMETER;
+    if (result == NS_UEFI_PATH_TOO_LONG)
+        return EFI_BAD_BUFFER_SIZE;
 
-    for (i = 0; i < NS_EFI_PATH_CAPACITY; ++i) {
-        unsigned char ch = (unsigned char)path[i];
-        if (ch == 0) {
-            out[i] = 0;
-            return i > 1U ? EFI_SUCCESS : EFI_INVALID_PARAMETER;
-        }
-        if (ch > 0x7fU || ch == '/')
-            return EFI_INVALID_PARAMETER;
-        if (i + 1U == NS_EFI_PATH_CAPACITY)
-            return EFI_BAD_BUFFER_SIZE;
-        out[i] = (CHAR16)ch;
-    }
-
-    return EFI_BAD_BUFFER_SIZE;
+    for (i = 0; i < NS_EFI_PATH_CAPACITY; ++i)
+        out[i] = (CHAR16)units[i];
+    return EFI_SUCCESS;
 }
 
 static uintptr_t ns_efi_open_read(void *context, const char *path,
@@ -76,9 +67,17 @@ static uintptr_t ns_efi_open_write_truncate(void *context, const char *path,
     EFI_FILE_PROTOCOL *root = storage_root(context);
     EFI_FILE_PROTOCOL *file = 0;
     CHAR16 efi_path[NS_EFI_PATH_CAPACITY];
-    EFI_FILE_INFO info;
+    union {
+        EFI_FILE_INFO alignment;
+        UINT8 bytes[SIZE_OF_EFI_FILE_INFO +
+                    NS_EFI_PATH_CAPACITY * sizeof(CHAR16)];
+    } info_storage;
+    EFI_FILE_INFO *info = (EFI_FILE_INFO *)(void *)info_storage.bytes;
     EFI_STATUS status;
-    UINTN info_size = (UINTN)(SIZE_OF_EFI_FILE_INFO + sizeof(CHAR16));
+    UINTN info_size = (UINTN)sizeof(info_storage.bytes);
+    UINTN name_units;
+    UINTN i;
+    int terminated = 0;
 
     if (handle == 0 || root == 0)
         return (uintptr_t)EFI_INVALID_PARAMETER;
@@ -98,38 +97,48 @@ static uintptr_t ns_efi_open_write_truncate(void *context, const char *path,
         return (uintptr_t)EFI_DEVICE_ERROR;
 
     /*
-     * CREATE does not truncate an existing file. SetInfo(FileSize=0) is
-     * required before writing the new fixed-size marker. FileName is empty
-     * because the handle already identifies the file being modified.
+     * CREATE does not truncate an existing file. Read the current EFI_FILE_INFO
+     * first so SetInfo preserves the existing filename and attributes; an
+     * empty FileName is the root-directory representation, not this file's
+     * name. The fixed buffer accommodates the maximum accepted basename.
      */
-    info.Size = (UINT64)info_size;
-    info.FileSize = 0;
-    info.PhysicalSize = 0;
-    info.CreateTime.Year = 0;
-    info.CreateTime.Month = 0;
-    info.CreateTime.Day = 0;
-    info.CreateTime.Hour = 0;
-    info.CreateTime.Minute = 0;
-    info.CreateTime.Second = 0;
-    info.CreateTime.Pad1 = 0;
-    info.CreateTime.Nanosecond = 0;
-    info.CreateTime.TimeZone = 0;
-    info.CreateTime.Daylight = 0;
-    info.CreateTime.Pad2 = 0;
-    info.LastAccessTime = info.CreateTime;
-    info.ModificationTime = info.CreateTime;
-    info.Attribute = 0;
-    info.FileName[0] = 0;
+    status = uefi_call_wrapper(file->GetInfo, 4, file, &gEfiFileInfoGuid,
+                               &info_size, info);
+    if (EFI_ERROR(status))
+        goto close_on_error;
 
-    status = uefi_call_wrapper(file->SetInfo, 4, file, &gEfiFileInfoGuid,
-                               info_size, &info);
-    if (EFI_ERROR(status)) {
-        (void)uefi_call_wrapper(file->Close, 1, file);
-        return (uintptr_t)status;
+    if (info_size > sizeof(info_storage.bytes) ||
+        info_size < SIZE_OF_EFI_FILE_INFO + sizeof(CHAR16) ||
+        (info_size - SIZE_OF_EFI_FILE_INFO) % sizeof(CHAR16) != 0 ||
+        info->Size != (UINT64)info_size) {
+        status = EFI_DEVICE_ERROR;
+        goto close_on_error;
     }
+
+    name_units = (info_size - SIZE_OF_EFI_FILE_INFO) / sizeof(CHAR16);
+    for (i = 0; i < name_units; ++i) {
+        if (info->FileName[i] == 0) {
+            terminated = 1;
+            break;
+        }
+    }
+    if (!terminated) {
+        status = EFI_DEVICE_ERROR;
+        goto close_on_error;
+    }
+
+    info->FileSize = 0;
+    status = uefi_call_wrapper(file->SetInfo, 4, file, &gEfiFileInfoGuid,
+                               info_size, info);
+    if (EFI_ERROR(status))
+        goto close_on_error;
 
     *handle = file;
     return (uintptr_t)EFI_SUCCESS;
+
+close_on_error:
+    (void)uefi_call_wrapper(file->Close, 1, file);
+    return (uintptr_t)status;
 }
 
 static uintptr_t ns_efi_read(void *context, void *handle, uint8_t *buffer,
