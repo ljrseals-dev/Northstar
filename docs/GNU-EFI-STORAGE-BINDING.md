@@ -26,12 +26,18 @@ seam using GNU-EFI 4.x `EFI_FILE_PROTOCOL` calls:
 - The caller supplies an already-open root directory as the transaction
   context. This binding does not discover a volume.
 - Paths are absolute ASCII UEFI paths relative to that root, limited to 255
-  characters and converted to `CHAR16` without allocation.
+  characters and converted to `CHAR16` without allocation. Empty components,
+  trailing separators, `.` / `..` components, control characters, non-ASCII
+  bytes, and forward slashes are rejected. Host tests cover the exact maximum
+  accepted length and the first rejected length.
 - `EFI_NOT_FOUND` from read-open is normalized to
   `NS_STORAGE_NOT_FOUND`; other EFI statuses are returned at native width.
-- Write-open uses READ | WRITE | CREATE and then `SetInfo()` with
-  `EFI_FILE_INFO.FileSize = 0`; CREATE by itself does not truncate an existing
-  marker file.
+- Write-open uses READ | WRITE | CREATE, retrieves the current
+  `EFI_FILE_INFO` with `GetInfo()`, preserves its filename and attributes, then
+  calls `SetInfo()` with `EFI_FILE_INFO.FileSize = 0`; CREATE by itself does
+  not truncate an existing marker file. The returned variable-length filename
+  is bounds-checked and required to contain a UTF-16 terminator before it is
+  passed back to `SetInfo()`.
 - Read/write return the firmware-reported byte count. The transaction core
   remains responsible for complete-transfer loops and rejecting short/zero
   progress.
@@ -52,6 +58,8 @@ returns `NS_OK`.
 ## Verification still required
 
 - GitHub Actions syntax-check against GNU-EFI 4.0.2 is added for x86_64.
+- Host tests exercise bounded path conversion, including maximum-length,
+  overlength, empty-component, trailing-separator, and dot-segment cases.
 - Compile and link this source in the exact pinned xnu-loader build environment
   for x86_64 and aarch64.
 - Exercise short I/O, open/create, SetInfo truncation, Flush, Close, and
