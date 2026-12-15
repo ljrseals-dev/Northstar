@@ -2,6 +2,7 @@
 #include "northstar/mach_status_protocol.hpp"
 
 #include <servers/bootstrap.h>
+#include <mach/message.h>
 
 #include <cstdio>
 #include <cstring>
@@ -51,9 +52,13 @@ int main() {
     }
 
     for (;;) {
-        northstar::StatusRequestMessage request{};
+        struct RequestStorage {
+            northstar::StatusRequestMessage message;
+            char trailer[MAX_TRAILER_SIZE];
+        } storage{};
+        auto& request = storage.message;
         const kern_return_t received = mach_msg(
-            &request.header, MACH_RCV_MSG, 0, sizeof(request), service_port,
+            &request.header, MACH_RCV_MSG, 0, sizeof(storage), service_port,
             MACH_MSG_TIMEOUT_NONE, MACH_PORT_NULL);
 
         if (received != KERN_SUCCESS) {
