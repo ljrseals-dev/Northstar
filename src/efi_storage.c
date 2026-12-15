@@ -15,11 +15,10 @@ static ns_err read_marker(const ns_storage_ops *ops, void *context,
     size_t count = 0;
     ns_err result = NS_ERR_IO;
 
-    if (ops->open_read(context, path, &handle) != 0 || handle == 0) {
-        if (handle != 0)
-            (void)ops->close(context, handle);
+    if (ops->open_read(context, path, &handle) == NS_STORAGE_NOT_FOUND)
+        return NS_ERR_NONE;
+    if (handle == 0)
         return NS_ERR_IO;
-    }
 
     while (total < NS_MARKER_SIZE) {
         count = 0;
@@ -60,8 +59,8 @@ static int path_equal(const char *a, const char *b) {
 }
 
 static int marker_invalid(ns_err err) {
-    return err == NS_ERR_SIZE || err == NS_ERR_MAGIC ||
-           err == NS_ERR_CRC || err == NS_ERR_RANGE;
+    return err == NS_ERR_NONE || err == NS_ERR_SIZE ||
+           err == NS_ERR_MAGIC || err == NS_ERR_CRC || err == NS_ERR_RANGE;
 }
 
 static int same_bytes(const uint8_t *a, const uint8_t *b) {
