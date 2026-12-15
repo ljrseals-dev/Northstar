@@ -11,6 +11,9 @@
  * and preserve their status/byte-count semantics. Host fakes can exercise
  * ordering and failure handling, but cannot establish firmware durability.
  */
+/* EFI binding maps EFI_NOT_FOUND to this distinct open_read result. */
+#define NS_STORAGE_NOT_FOUND ((uintptr_t)1)
+
 typedef struct {
     uintptr_t (*open_read)(void *context, const char *path, void **handle);
     uintptr_t (*open_write_truncate)(void *context, const char *path, void **handle);
