@@ -1,14 +1,20 @@
 #include "northstar/mach_status_protocol.hpp"
 
 #include <servers/bootstrap.h>
+#include <mach/message.h>
 
 #include <iostream>
 
 namespace {
 
+struct ReplyStorage {
+    northstar::StatusReplyMessage message;
+    char trailer[MAX_TRAILER_SIZE];
+};
+
 union MessageBuffer {
     northstar::StatusRequestMessage request;
-    northstar::StatusReplyMessage reply;
+    ReplyStorage reply;
 };
 
 } // namespace
@@ -52,12 +58,12 @@ int main() {
         std::cerr << "NORTHSTAR status request failed (" << result << ")\n";
         exit_code = 2;
     } else {
-        std::cerr << "NORTHSTAR: reply id=" << message.reply.header.msgh_id
-                  << " size=" << message.reply.header.msgh_size
-                  << " version=" << message.reply.protocol_version
-                  << " result=" << message.reply.result
+        std::cerr << "NORTHSTAR: reply id=" << message.reply.message.header.msgh_id
+                  << " size=" << message.reply.message.header.msgh_size
+                  << " version=" << message.reply.message.protocol_version
+                  << " result=" << message.reply.message.result
                   << " json_first=" << static_cast<unsigned int>(
-                         static_cast<unsigned char>(message.reply.json[0]))
+                         static_cast<unsigned char>(message.reply.message.json[0]))
                   << "\n";
 
         if (message.reply.header.msgh_id != northstar::kStatusReplyMessageId ||
