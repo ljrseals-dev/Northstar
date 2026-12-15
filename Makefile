@@ -1,14 +1,16 @@
 CFLAGS ?= -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -O2 -Iinclude
-LIB = src/boot_state.c src/txn.c
-all: build/northstar build/test_boot_state build/test_txn build/make_marker
+LIB = src/marker_codec.c src/boot_state.c src/txn.c
+all: build/northstar build/test_boot_state build/test_txn build/make_marker build/marker_codec_freestanding.o
 build/northstar: cli/northstar.c $(LIB) | build
 	$(CC) $(CFLAGS) $^ -o $@
 build/test_boot_state: tests/test_boot_state.c $(LIB) | build
 	$(CC) $(CFLAGS) $^ -o $@
 build/test_txn: tests/test_txn.c $(LIB) | build
 	$(CC) $(CFLAGS) $^ -o $@
-build/make_marker: tests/make_marker.c src/boot_state.c | build
+build/make_marker: tests/make_marker.c src/marker_codec.c src/boot_state.c | build
 	$(CC) $(CFLAGS) $^ -o $@
+build/marker_codec_freestanding.o: src/marker_codec.c include/northstar/boot_state.h | build
+	$(CC) -std=c11 -ffreestanding -fno-builtin -Wall -Wextra -Werror -Iinclude -c $< -o $@
 build: ; mkdir -p build
 test: all
 	build/test_boot_state
