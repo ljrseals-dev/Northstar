@@ -1,4 +1,5 @@
 #include "northstar/efi_storage.h"
+#include "northstar/loader_policy.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -106,6 +107,12 @@ static uintptr_t fake_close(void *context, void *opaque) {
     return 0;
 }
 
+static void set_marker(fake_file *file, const ns_marker *marker) {
+    ns_marker_encode(marker, file->data);
+    file->size = NS_MARKER_SIZE;
+    file->exists = 1;
+}
+
 int main(void) {
     fake_storage storage = {0};
     const ns_storage_ops ops = {
@@ -152,6 +159,66 @@ int main(void) {
                                   &next) != NS_OK);
     assert(ns_marker_decode(storage.files[1].data, storage.files[1].size,
                             &decoded) == NS_OK && decoded.seq == 11);
+
+    /* Verify attempts are persisted before candidate handoff, and rollback
+     * is persisted before the confirmed slot is returned after exhaustion. */
+    {
+        fake_storage trial = {0};
+        const ns_storage_ops trial_ops = {
+            fake_open_read, fake_open_write, fake_read,
+            fake_write, fake_flush, fake_close
+        };
+        ns_marker pending = {20, NS_PENDING, NS_SLOT_A, NS_SLOT_B, 0, 2, 0};
+        ns_marker prepared;
+        ns_slot selected;
+
+        trial.files[0].path = "trial-a";
+        trial.files[1].path = "trial-b";
+        set_marker(&trial.files[0], &pending);
+
+        assert(ns_marker_store_load_best(&trial_ops, &trial, "trial-a",
+                                         "trial-b", &prepared) == NS_OK);
+        assert(prepared.seq == 20 && prepared.state == NS_PENDING);
+
+        assert(ns_loader_prepare_boot(&trial_ops, &trial, "trial-a",
+                                      "trial-b", &selected, &prepared) == NS_OK);
+        assert(selected == NS_SLOT_B);
+        assert(prepared.seq == 21 && prepared.attempts == 1);
+        assert(ns_marker_decode(trial.files[1].data, trial.files[1].size,
+                                &decoded) == NS_OK);
+        assert(decoded.seq == 21 && decoded.attempts == 1);
+
+        assert(ns_loader_prepare_boot(&trial_ops, &trial, "trial-a",
+                                      "trial-b", &selected, &prepared) == NS_OK);
+        assert(selected == NS_SLOT_B);
+        assert(prepared.seq == 22 && prepared.attempts == 2);
+
+        assert(ns_loader_prepare_boot(&trial_ops, &trial, "trial-a",
+                                      "trial-b", &selected, &prepared) == NS_OK);
+        assert(selected == NS_SLOT_A);
+        assert(prepared.seq == 23 && prepared.state == NS_ROLLING_BACK);
+        assert(ns_marker_store_load_best(&trial_ops, &trial, "trial-a",
+                                         "trial-b", &decoded) == NS_OK);
+        assert(decoded.seq == 23 && decoded.state == NS_ROLLING_BACK);
+
+        /* A persistence failure must suppress output values and handoff. */
+        {
+            fake_storage failed = {0};
+            ns_marker pending_failed = {30, NS_PENDING, NS_SLOT_A, NS_SLOT_B,
+                                        0, 2, 0};
+            ns_slot untouched_slot = NS_SLOT_A;
+            ns_marker untouched_marker = {0};
+            failed.files[0].path = "fail-a";
+            failed.files[1].path = "fail-b";
+            set_marker(&failed.files[0], &pending_failed);
+            failed.fail_write = 1;
+            assert(ns_loader_prepare_boot(&trial_ops, &failed, "fail-a",
+                                          "fail-b", &untouched_slot,
+                                          &untouched_marker) == NS_ERR_IO);
+            assert(untouched_slot == NS_SLOT_A);
+            assert(untouched_marker.seq == 0);
+        }
+    }
 
     puts("test_efi_storage: all assertions passed");
     return 0;
