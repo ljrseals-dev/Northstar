@@ -58,14 +58,6 @@ int main() {
         std::cerr << "NORTHSTAR status request failed (" << result << ")\n";
         exit_code = 2;
     } else {
-        std::cerr << "NORTHSTAR: reply id=" << message.reply.message.header.msgh_id
-                  << " size=" << message.reply.message.header.msgh_size
-                  << " version=" << message.reply.message.protocol_version
-                  << " result=" << message.reply.message.result
-                  << " json_first=" << static_cast<unsigned int>(
-                         static_cast<unsigned char>(message.reply.message.json[0]))
-                  << "\n";
-
         if (message.reply.message.header.msgh_id != northstar::kStatusReplyMessageId ||
             message.reply.message.protocol_version != northstar::kStatusProtocolVersion ||
             message.reply.message.result != northstar::kStatusResultOk) {
