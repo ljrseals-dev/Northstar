@@ -27,3 +27,22 @@ jobs:
         run: make -C native test
       - name: Inspect provider output
         run: ./native/build/northstar-system-status --json || test "$?" -eq 2
+      - name: Exercise per-user launchd Mach IPC
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          label="org.northstar.system-status"
+          domain="gui/$(id -u)"
+          plist="$RUNNER_TEMP/$label.plist"
+          sed "s|@NORTHSTAR_LIBEXEC_DIR@|$PWD/native/build|g" \
+            native/launchd/$label.plist.in > "$plist"
+          plutil -lint "$plist"
+          launchctl bootstrap "$domain" "$plist"
+          cleanup() {
+            launchctl bootout "$domain/$label" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          output="$(./native/build/northstar-system-status-ipc)"
+          printf '%s\n' "$output"
+          printf '%s\n' "$output" | grep -F '"state":"connected"'
