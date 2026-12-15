@@ -19,7 +19,7 @@ int main(void) {
            NS_UEFI_PATH_OK);
     assert(out[0] == (uint16_t)'\\');
     assert(out[1] == (uint16_t)'E');
-    assert(out[22] == 0U);
+    assert(out[23] == 0U);
 
     expect_invalid(0);
     expect_invalid("EFI\\marker");
