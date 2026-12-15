@@ -1,0 +1,54 @@
+name: NORTHSTAR native status provider
+
+on:
+  push:
+    branches:
+      - integration/northstar-darwin-status-provider
+  pull_request:
+    paths:
+      - "native/**"
+      - ".github/workflows/northstar-native-status.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build CLI and platform services
+        run: make -C native all
+      - name: Run provider contract test
+        run: make -C native test
+      - name: Inspect provider output
+        run: ./native/build/northstar-system-status --json || test "$?" -eq 2
+      - name: Exercise per-user launchd Mach IPC
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          label="org.northstar.system-status"
+          domain="gui/$(id -u)"
+          plist="$RUNNER_TEMP/$label.plist"
+          service_log="$RUNNER_TEMP/northstar-system-status-service.stderr"
+          sed "s|@NORTHSTAR_LIBEXEC_DIR@|$PWD/native/build|g" \
+            native/launchd/$label.plist.in > "$plist"
+          plutil -insert StandardErrorPath -string "$service_log" "$plist"
+          plutil -lint "$plist"
+          launchctl bootstrap "$domain" "$plist"
+          cleanup() {
+            launchctl bootout "$domain/$label" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          if ! output="$(./native/build/northstar-system-status-ipc)"; then
+            cat "$service_log" 2>/dev/null || true
+            launchctl print "$domain/$label" || true
+            exit 1
+          fi
+          printf '%s\n' "$output"
+          printf '%s\n' "$output" | grep -F '"state":"connected"'

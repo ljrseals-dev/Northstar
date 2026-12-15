@@ -1,7 +1,7 @@
 # NORTHSTAR — PureDarwin Self-Updating / Self-Healing OS
 
-**Package type:** architecture and integration starter kit  
-**Status:** design package only — not an implementation or bootable image  
+**Package type:** architecture starter kit with initial desktop and native-service implementation  
+**Status:** desktop preview merged; read-only Darwin provider and launchd/Mach service under review — not a bootable image  
 **Target:** PureDarwin 2026.12 / Darwin 25.5 / XNU 12377  
 **Architectures:** x86_64 and arm64 under QEMU
 
@@ -15,7 +15,9 @@ The package contains:
 - a transaction and boot-state diagram;
 - integration notes and acceptance gates;
 - a self-contained NORTHSTAR Desktop browser preview and Control Center under [`desktop/`](desktop/);
-- the desktop/native-adapter boundary and verification record in [`docs/NORTHSTAR-DESKTOP-INTEGRATION.md`](docs/NORTHSTAR-DESKTOP-INTEGRATION.md).
+- the desktop/native-adapter boundary and verification record in [`docs/NORTHSTAR-DESKTOP-INTEGRATION.md`](docs/NORTHSTAR-DESKTOP-INTEGRATION.md);
+- the read-only Darwin status provider, launchd/Mach service, and build/test notes under [`native/`](native/) and [`docs/NORTHSTAR-DARWIN-SYSTEM-PROVIDER.md`](docs/NORTHSTAR-DARWIN-SYSTEM-PROVIDER.md);
+- the pinned PureDarwin 2026.12 x86_64 and arm64-virt image verification and QEMU acceptance plan in [`docs/PUREDARWIN-2026.12-VALIDATION.md`](docs/PUREDARWIN-2026.12-VALIDATION.md).
 
 The diagrams are explanatory design assets, not evidence that the components already exist.
 
@@ -145,13 +147,15 @@ No A/B design can guarantee recovery from every failure. Both slots may be corru
 
 ## Current implementation status
 
-- Source implementation in this package: **none**
-- PureDarwin fork selected: **not yet**
-- Repository branch or commit created: **no**
-- Build run: **NOT RUN**
-- Unit tests run: **NOT RUN**
-- QEMU boot tests run: **NOT RUN**
-- Fault-injection tests run: **NOT RUN**
+- Desktop browser preview: **implemented and merged to `main`** (PR #1)
+- Native read-only Darwin system provider: **implemented; Ubuntu and macOS CI build/tests passed**
+- Per-user launchd/Mach IPC status service and client: **macOS 15 launchd activation and request/reply smoke test passed**
+- PureDarwin 2026.12 x86_64 and arm64-virt QEMU validation: **NOT RUN; pinned test plan added**
+- PureDarwin source fork and Nix integration: **not yet implemented**
+- Bootable NORTHSTAR image: **not implemented**
+- PureDarwin x86_64 / arm64-virt QEMU boot tests: **NOT RUN**
+- A/B updater, slot writer, boot rollback, and self-healing execution: **NOT IMPLEMENTED**
+- Fault-injection tests: **NOT RUN**
 
 Do not describe this package as a working updater, self-healing OS, production-ready system, or bootable release.
 
