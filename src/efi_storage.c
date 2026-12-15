@@ -15,8 +15,11 @@ static ns_err read_marker(const ns_storage_ops *ops, void *context,
     size_t count = 0;
     ns_err result = NS_ERR_IO;
 
-    if (ops->open_read(context, path, &handle) != 0 || handle == 0)
+    if (ops->open_read(context, path, &handle) != 0 || handle == 0) {
+        if (handle != 0)
+            (void)ops->close(context, handle);
         return NS_ERR_IO;
+    }
 
     while (total < NS_MARKER_SIZE) {
         count = 0;
@@ -46,6 +49,21 @@ done:
     return result;
 }
 
+static int path_equal(const char *a, const char *b) {
+    size_t i = 0;
+    while (a[i] != '\\0' && b[i] != '\\0') {
+        if (a[i] != b[i])
+            return 0;
+        ++i;
+    }
+    return a[i] == b[i];
+}
+
+static int marker_invalid(ns_err err) {
+    return err == NS_ERR_SIZE || err == NS_ERR_MAGIC ||
+           err == NS_ERR_CRC || err == NS_ERR_RANGE;
+}
+
 static int same_bytes(const uint8_t *a, const uint8_t *b) {
     size_t i;
     for (i = 0; i < NS_MARKER_SIZE; ++i)
@@ -63,8 +81,11 @@ static ns_err write_verified(const ns_storage_ops *ops, void *context,
     int failed = 0;
 
     if (ops->open_write_truncate(context, path, &handle) != 0 ||
-        handle == 0)
+        handle == 0) {
+        if (handle != 0)
+            (void)ops->close(context, handle);
         return NS_ERR_IO;
+    }
 
     while (offset < NS_MARKER_SIZE) {
         count = 0;
@@ -105,7 +126,8 @@ ns_err ns_marker_store_update(const ns_storage_ops *ops, void *context,
     ns_err err_a, err_b;
     const char *target;
 
-    if (!ops_valid(ops) || path_a == 0 || path_b == 0 || next == 0)
+    if (!ops_valid(ops) || path_a == 0 || path_b == 0 || next == 0 ||
+        path_equal(path_a, path_b))
         return NS_ERR_IO;
 
     ns_marker_encode(next, encoded);
@@ -114,6 +136,9 @@ ns_err ns_marker_store_update(const ns_storage_ops *ops, void *context,
 
     err_a = read_marker(ops, context, path_a, &a, raw_a);
     err_b = read_marker(ops, context, path_b, &b, raw_b);
+    if ((err_a != NS_OK && !marker_invalid(err_a)) ||
+        (err_b != NS_OK && !marker_invalid(err_b)))
+        return NS_ERR_IO;
     if (err_a != NS_OK && err_b != NS_OK)
         return NS_ERR_NONE;
 
