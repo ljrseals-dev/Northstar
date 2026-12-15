@@ -17,8 +17,11 @@ static ns_err read_marker(const ns_storage_ops *ops, void *context,
     uintptr_t status;
 
     status = ops->open_read(context, path, &handle);
-    if (status == NS_STORAGE_NOT_FOUND)
+    if (status == NS_STORAGE_NOT_FOUND) {
+        if (handle != 0 && ops->close(context, handle) != 0)
+            return NS_ERR_IO;
         return NS_ERR_NONE;
+    }
     if (status != 0 || handle == 0) {
         if (handle != 0)
             (void)ops->close(context, handle);
@@ -74,6 +77,41 @@ static int same_bytes(const uint8_t *a, const uint8_t *b) {
         if (a[i] != b[i])
             return 0;
     return 1;
+}
+
+
+ns_err ns_marker_store_load_best(const ns_storage_ops *ops, void *context,
+                                 const char *path_a, const char *path_b,
+                                 ns_marker *out_marker) {
+    ns_marker a, b;
+    uint8_t raw_a[NS_MARKER_SIZE], raw_b[NS_MARKER_SIZE];
+    ns_err err_a, err_b;
+
+    if (!ops_valid(ops) || path_a == 0 || path_b == 0 ||
+        out_marker == 0 || path_equal(path_a, path_b))
+        return NS_ERR_IO;
+
+    err_a = read_marker(ops, context, path_a, &a, raw_a);
+    err_b = read_marker(ops, context, path_b, &b, raw_b);
+
+    if ((err_a != NS_OK && !marker_invalid(err_a)) ||
+        (err_b != NS_OK && !marker_invalid(err_b)))
+        return NS_ERR_IO;
+
+    if (err_a != NS_OK && err_b != NS_OK)
+        return NS_ERR_NONE;
+
+    if (err_a == NS_OK && err_b == NS_OK) {
+        if (a.seq == b.seq && !same_bytes(raw_a, raw_b))
+            return NS_ERR_RANGE;
+        *out_marker = a.seq >= b.seq ? a : b;
+    } else if (err_a == NS_OK) {
+        *out_marker = a;
+    } else {
+        *out_marker = b;
+    }
+
+    return NS_OK;
 }
 
 static ns_err write_verified(const ns_storage_ops *ops, void *context,
