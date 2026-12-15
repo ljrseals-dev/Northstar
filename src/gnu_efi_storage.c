@@ -27,7 +27,7 @@ static EFI_STATUS make_efi_path(const char *path,
     if (path == 0 || path[0] != '\\')
         return EFI_INVALID_PARAMETER;
 
-    for (i = 0; i + 1U < NS_EFI_PATH_CAPACITY; ++i) {
+    for (i = 0; i < NS_EFI_PATH_CAPACITY; ++i) {
         unsigned char ch = (unsigned char)path[i];
         if (ch == 0) {
             out[i] = 0;
@@ -35,10 +35,11 @@ static EFI_STATUS make_efi_path(const char *path,
         }
         if (ch > 0x7fU || ch == '/')
             return EFI_INVALID_PARAMETER;
+        if (i + 1U == NS_EFI_PATH_CAPACITY)
+            return EFI_BAD_BUFFER_SIZE;
         out[i] = (CHAR16)ch;
     }
 
-    out[0] = 0;
     return EFI_BAD_BUFFER_SIZE;
 }
 
@@ -139,7 +140,7 @@ static uintptr_t ns_efi_read(void *context, void *handle, uint8_t *buffer,
 
     (void)context;
     if (file == 0 || buffer == 0 || bytes_read == 0 ||
-        capacity > (size_t)(UINTN)-1)
+        capacity > (size_t)~(UINTN)0)
         return (uintptr_t)EFI_INVALID_PARAMETER;
 
     *bytes_read = 0;
@@ -158,7 +159,7 @@ static uintptr_t ns_efi_write(void *context, void *handle,
 
     (void)context;
     if (file == 0 || buffer == 0 || bytes_written == 0 ||
-        length > (size_t)(UINTN)-1)
+        length > (size_t)~(UINTN)0)
         return (uintptr_t)EFI_INVALID_PARAMETER;
 
     *bytes_written = 0;
