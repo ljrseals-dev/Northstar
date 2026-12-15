@@ -2,6 +2,7 @@
 
 #include <mach/mach.h>
 
+#include <cstddef>
 #include <cstdint>
 
 namespace northstar {
