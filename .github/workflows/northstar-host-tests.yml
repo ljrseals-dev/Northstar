@@ -1,0 +1,30 @@
+name: NORTHSTAR host tests
+
+on:
+  push:
+    branches:
+      - main
+      - "recovery/**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  host-tests:
+    name: make test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Build and run host tests
+        run: make test
+      - name: Clean build artifacts
+        if: always()
+        run: make clean
