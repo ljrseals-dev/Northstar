@@ -1,6 +1,7 @@
 #include "northstar/efi_storage.h"
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 typedef struct { const char *path; uint8_t data[NS_MARKER_SIZE]; size_t size; int exists; } file_t;
