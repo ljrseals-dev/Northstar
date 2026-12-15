@@ -19,7 +19,7 @@ On Darwin, `make -C native all` also builds:
 - `northstar-system-status-service`: a per-user launchd Mach service using the Mach message API;
 - `northstar-system-status-ipc`: a client that requests the current snapshot.
 
-The fixed-size protocol is versioned (version 1) and exposes one operation, `snapshot`. Requests and replies use fixed message IDs and a bounded JSON buffer. Unknown operations and protocol versions are rejected. No general command execution is exposed. The client uses a finite request timeout.
+The fixed-size protocol is versioned (version 1) and exposes one operation, `snapshot`. Requests and replies use fixed message IDs and a bounded JSON buffer. Both receive buffers reserve space for the Mach message trailer, as required by the receive API. Unknown operations and protocol versions are rejected. No general command execution is exposed. The client uses a finite request timeout.
 
 ## Why Mach IPC rather than XPC
 
