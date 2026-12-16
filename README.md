@@ -18,7 +18,6 @@ documented-but-unexecuted procedures, insufficient evidence, and unimplemented w
 | Loader-side marker access and durable attempt recording | NOT IMPLEMENTED |
 | ESP/FAT or UEFI-variable persistence | INSUFFICIENT EVIDENCE |
 | TUF client, slot writer, health service, MAPE-K, SQLite history | NOT IMPLEMENTED (see [stubs/README.md](stubs/README.md)) |
-| PureDarwin x86_64 and arm64 QEMU integration | NOT RUN |
 
 **The marker library and CLI are host-side components. Their host tests do not establish
 compatibility with PureDarwin, the ESP, UEFI variables, or any bootloader. No NORTHSTAR
@@ -42,8 +41,9 @@ actual host platform and exact commit. See [CONTRIBUTING.md](CONTRIBUTING.md).
 - [Recovery assurance](docs/RECOVERY-ASSURANCE.md)
 - [Boot integration questions](docs/BOOT-INTEGRATION.md)
 - [UEFI loader integration contract](docs/UEFI-LOADER-INTEGRATION.md)
-- [Pinned xnu-loader source review](docs/XNU-LOADER-PINNED-SOURCE-REVIEW.md)
-- [PureDarwin 2026.12 pinned procedure](docs/PURE-DARWIN-2026.12.md)
+- [Robotics architecture](docs/robotics/ARCHITECTURE.md)
+- [Robotics hardware transport contracts](docs/robotics/HARDWARE-ADAPTERS.md)
+- [Robotics safety contract](docs/robotics/SAFETY.md)
 - [Contributing and test-claim rules](CONTRIBUTING.md)
 
 ## Upstream attribution
