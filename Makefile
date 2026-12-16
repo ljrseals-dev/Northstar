@@ -20,7 +20,7 @@ build/make_marker: tests/make_marker.c src/marker_codec.c src/boot_state.c | bui
 	$(CC) $(CFLAGS) $^ -o $@
 build/marker_codec_freestanding.o: src/marker_codec.c include/northstar/boot_state.h | build
 	$(CC) -std=c11 -ffreestanding -fno-builtin -Wall -Wextra -Werror -Iinclude -c $< -o $@
-build/robotics-test: tests/robotics/test_robotics.cpp include/northstar/robotics/core.hpp include/northstar/robotics/platforms.hpp include/northstar/robotics/mock_robot.hpp include/northstar/robotics/validation.hpp | build
+build/robotics-test: tests/robotics/test_robotics.cpp include/northstar/robotics/core.hpp include/northstar/robotics/platforms.hpp include/northstar/robotics/mock_robot.hpp include/northstar/robotics/validation.hpp include/northstar/robotics/transport.hpp include/northstar/robotics/protocol.hpp include/northstar/robotics/device_session.hpp | build
 	$(CXX) $(CXXFLAGS) tests/robotics/test_robotics.cpp -o $@
 build: ; mkdir -p build
 test: all

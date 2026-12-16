@@ -2,9 +2,9 @@ name: NORTHSTAR robotics host tests
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feat/northstar-general-robotics]
   push:
-    branches: ["feat/northstar-general-robotics"]
+    branches: ["feat/northstar-general-robotics", "feat/northstar-robotics-02-device-adapters"]
 
 permissions:
   contents: read
