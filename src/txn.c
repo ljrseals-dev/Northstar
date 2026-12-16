@@ -96,7 +96,7 @@ static int sync_parent_dir(const char *path) {
  * A directory-sync failure occurs after rename: caller must reload both copies before retrying.
  * Single-writer only; concurrent writers require external serialization. */
 ns_err ns_marker_save(const char *pa, const char *pb, ns_marker *m) {
-    if (!pa || !pb || !m || pa[0] == '\\0' || pb[0] == '\\0' || strcmp(pa, pb) == 0)
+    if (!pa || !pb || !m || pa[0] == '\0' || pb[0] == '\0' || strcmp(pa, pb) == 0)
         return NS_ERR_RANGE;
     long sa = seq_of(pa), sb = seq_of(pb);
     const char *target = sa <= sb ? pa : pb;
