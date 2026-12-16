@@ -1,0 +1,167 @@
+{
+  "schema_version": "1.0",
+  "project": "NORTHSTAR",
+  "purpose": "Governed, evidence-first build plan for ljrseals-dev/Northstar using Apple Cider work-order concepts.",
+  "target": {
+    "repository": "ljrseals-dev/Northstar",
+    "base_branch": "main",
+    "base_commit": "567eebd242aa95a732084a532c00ace47bc05183"
+  },
+  "orchestrator": {
+    "repository": "ljrseals-dev/apple-cider",
+    "version": "0.1.0+pr9",
+    "pinned_commit": "5a613ad596a0fb662323187a93a638e64ca7d3ab",
+    "work_order_model": "orchestration/work_order.py",
+    "review_roles": [
+      "review_falsifier",
+      "review_attack_validator"
+    ]
+  },
+  "execution_state": "STAGED_NOT_DISPATCHED",
+  "scope": {
+    "repository_allowlist": [
+      "ljrseals-dev/Northstar"
+    ],
+    "read_only_until_separately_approved": true,
+    "network_access": false,
+    "target_execution": false,
+    "firmware_access": false,
+    "esp_or_disk_writes": false,
+    "boot_configuration_changes": false,
+    "upstream_puredarwin_or_xnu_loader_modifications": false,
+    "automatic_dispatch": false,
+    "automatic_merge": false,
+    "telemetry": false,
+    "notes": [
+      "This policy envelope is a project declaration; Apple Cider Scope does not enforce every field in this object.",
+      "GitHub Actions checkout and artifact upload use GitHub-hosted CI networking; this is not specialist access to external targets.",
+      "The NORTHSTAR host CI workflow executes make clean, make all, and make test on disposable Ubuntu and macOS runners; it does not verify EFI, firmware, or PureDarwin.",
+      "Only the Apple Cider WorkOrder fields are represented in each work_orders entry.",
+      "Every task starts in CREATED and has no evidence references. No task is accepted or verified."
+    ]
+  },
+  "work_orders": [
+    {
+      "wo_id": "northstar-ac-001",
+      "specialist": "free_auditor",
+      "research_stage": "northstar:baseline:source-evidence",
+      "depends_on": [],
+      "evidence_refs": [],
+      "state": "created",
+      "rework_count": 0,
+      "rejection_reason": null,
+      "falsification": {},
+      "issue_reason": "Read-only inventory of the exact target main commit, merged recovery/EFI/loader-policy work, current open branches and PRs, build entry points, source provenance, and explicit unimplemented boundaries. Record file paths, commit IDs, and hashes for captured artifacts."
+    },
+    {
+      "wo_id": "northstar-ac-002",
+      "specialist": "free_auditor",
+      "research_stage": "northstar:darwin-provider:review",
+      "depends_on": [
+        "northstar-ac-001"
+      ],
+      "evidence_refs": [],
+      "state": "created",
+      "rework_count": 0,
+      "rejection_reason": null,
+      "falsification": {},
+      "issue_reason": "Review open PR #2 and its native Darwin provider, launchd/Mach IPC, packaging assumptions, CI evidence, and PureDarwin acceptance gaps. Do not merge, retarget, or modify PR #2."
+    },
+    {
+      "wo_id": "northstar-ac-003",
+      "specialist": "free_auditor",
+      "research_stage": "northstar:efi:integration-gap",
+      "depends_on": [
+        "northstar-ac-001"
+      ],
+      "evidence_refs": [],
+      "state": "created",
+      "rework_count": 0,
+      "rejection_reason": null,
+      "falsification": {},
+      "issue_reason": "Map the existing marker codec, transaction core, GNU-EFI adapter, load-best policy, and persist-before-handoff policy against the pinned xnu-loader interface. Identify the missing marker-volume, slot/root-volume, per-slot kernel and boot-argument mappings. Do not write upstream code or firmware."
+    },
+    {
+      "wo_id": "northstar-ac-004",
+      "specialist": "report_writer",
+      "research_stage": "northstar:acceptance:matrix",
+      "depends_on": [
+        "northstar-ac-002",
+        "northstar-ac-003"
+      ],
+      "evidence_refs": [],
+      "state": "created",
+      "rework_count": 0,
+      "rejection_reason": null,
+      "falsification": {},
+      "issue_reason": "Produce a milestone matrix separating host tests, cross-compilation, EFI linking, QEMU/OVMF, PureDarwin x86_64, PureDarwin arm64, persistence fault injection, and real boot-chain integration. Every row must carry exact commit, environment, evidence reference, and NOT RUN where appropriate."
+    },
+    {
+      "wo_id": "northstar-ac-005",
+      "specialist": "report_compliance",
+      "research_stage": "northstar:provenance:license-scope",
+      "depends_on": [
+        "northstar-ac-004"
+      ],
+      "evidence_refs": [],
+      "state": "created",
+      "rework_count": 0,
+      "rejection_reason": null,
+      "falsification": {},
+      "issue_reason": "Check source attribution, MIT/Apache-2.0 and upstream license boundaries, pinned dependency provenance, claims in README/STATUS/docs, and consistency with the no-unapproved-boot-modification rule. Do not change status labels without reproducible evidence."
+    },
+    {
+      "wo_id": "northstar-ac-006",
+      "specialist": "review_falsifier",
+      "research_stage": "northstar:review:adversarial-falsification",
+      "depends_on": [
+        "northstar-ac-005"
+      ],
+      "evidence_refs": [],
+      "state": "created",
+      "rework_count": 0,
+      "rejection_reason": null,
+      "falsification": {},
+      "issue_reason": "Independently attempt to falsify every material build and verification claim using the evidence bundle only. Missing logs, mismatched commits, unsupported platform claims, and missing hashes are FAIL conditions. This reviewer alone may record its own PASS/FAIL result."
+    },
+    {
+      "wo_id": "northstar-ac-007",
+      "specialist": "review_attack_validator",
+      "research_stage": "northstar:review:blind-replay",
+      "depends_on": [
+        "northstar-ac-005"
+      ],
+      "evidence_refs": [],
+      "state": "created",
+      "rework_count": 0,
+      "rejection_reason": null,
+      "falsification": {},
+      "issue_reason": "Perform an independent blind replay of the documented acceptance checks from the sanitized evidence/reproducer envelope and declared scope. Require explicit target, inputs, expected observations, and scope match. Do not consume the originating auditor's private reasoning."
+    },
+    {
+      "wo_id": "northstar-ac-008",
+      "specialist": "report_writer",
+      "research_stage": "northstar:build:next-approved-increment",
+      "depends_on": [
+        "northstar-ac-006",
+        "northstar-ac-007"
+      ],
+      "evidence_refs": [],
+      "state": "created",
+      "rework_count": 0,
+      "rejection_reason": null,
+      "falsification": {},
+      "issue_reason": "After both independent review paths pass, prepare the next bounded implementation proposal with a feature branch, exact base SHA, files to change, tests, acceptance criteria, rollback plan, and explicit approval boundary. This work order does not authorize writes, dispatch, merge, or deployment."
+    }
+  ],
+  "verification_policy": {
+    "verified_transition_requires": [
+      "review_falsifier=PASS",
+      "review_attack_validator=PASS"
+    ],
+    "evidence": "append-only SHA-256 content-addressed artifacts",
+    "missing_evidence": "FAIL or INSUFFICIENT_EVIDENCE; never infer success",
+    "test_claims": "written_not_run unless exact command output or CI run is recorded",
+    "target_status": "PureDarwin VERIFIED is reserved for reproducible tests on the pinned PureDarwin target; host and macOS CI results remain separately scoped"
+  }
+}
