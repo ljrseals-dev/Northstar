@@ -22,4 +22,10 @@ int main(void){
     wr("/tmp/ma",b,5);
     assert(ns_marker_load_best("/tmp/ma","/tmp/mb",&o)==NS_ERR_NONE);
     assert(ns_marker_load_best("/nonexistent1","/nonexistent2",&o)==NS_ERR_NONE);
+    /* path/output validation: null, empty and aliased paths must not reach stdio */
+    assert(ns_marker_load_best(NULL, "/tmp/mb", &o) == NS_ERR_RANGE);
+    assert(ns_marker_load_best("/tmp/ma", NULL, &o) == NS_ERR_RANGE);
+    assert(ns_marker_load_best("/tmp/ma", "/tmp/mb", NULL) == NS_ERR_RANGE);
+    assert(ns_marker_load_best("", "/tmp/mb", &o) == NS_ERR_RANGE);
+    assert(ns_marker_load_best("/tmp/ma", "/tmp/ma", &o) == NS_ERR_RANGE);
     puts("test_boot_state: all assertions passed"); return 0;}

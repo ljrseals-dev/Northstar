@@ -28,6 +28,15 @@ int main(void){
     assert(ns_boot_select(&m)==NS_SLOT_A && m.state==NS_ROLLING_BACK);
     assert(ns_boot_select(&m)==NS_SLOT_A);            /* repeated reboot during rollback stays on A */
     assert(ns_finalize(&m)==NS_OK && m.state==NS_STABLE);
+    /* public transaction APIs reject invalid pointers and enum/range inputs */
+    assert(ns_txn_begin(NULL, NS_SLOT_B, 3) == NS_ERR_RANGE);
+    assert(ns_txn_activate(NULL) == NS_ERR_RANGE);
+    assert(ns_txn_abort_staging(NULL) == NS_ERR_RANGE);
+    assert(ns_health_report(NULL, 1) == NS_ERR_RANGE);
+    assert(ns_health_report(&m, 2) == NS_ERR_RANGE);
+    assert(ns_finalize(NULL) == NS_ERR_RANGE);
+    m=fresh(); assert(ns_txn_begin(&m, (ns_slot)2, 3) == NS_ERR_RANGE);
+    assert(ns_txn_begin(&m, (ns_slot)-1, 3) == NS_ERR_RANGE);
     /* illegal calls rejected */
     m=fresh(); assert(ns_health_report(&m,1)==NS_ERR_TRANSITION); assert(ns_txn_activate(&m)==NS_ERR_TRANSITION);
     assert(ns_txn_begin(&m,NS_SLOT_B,0)==NS_ERR_RANGE);
@@ -50,6 +59,9 @@ int main(void){
         }
         assert(m.candidate==m.active && m.attempts==0);
     }
+    assert(ns_marker_save(NULL, "/tmp/mb", &m) == NS_ERR_RANGE);
+    assert(ns_marker_save("/tmp/ma", NULL, &m) == NS_ERR_RANGE);
+    assert(ns_marker_save("/tmp/ma", "/tmp/ma", &m) == NS_ERR_RANGE);
     /* persistence: alternate copies; torn newer copy falls back to previous */
     remove("/tmp/ta");remove("/tmp/tb");
     m=fresh(); assert(ns_marker_save("/tmp/ta","/tmp/tb",&m)==NS_OK && m.seq==1);
