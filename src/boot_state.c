@@ -25,7 +25,7 @@ static ns_err load_one(const char *p, ns_marker *m) {
 }
 
 ns_err ns_marker_load_best(const char *pa, const char *pb, ns_marker *m) {
-    if (!pa || !pb || !m || pa[0] == '\\0' || pb[0] == '\\0' || strcmp(pa, pb) == 0)
+    if (!pa || !pb || !m || pa[0] == '\0' || pb[0] == '\0' || strcmp(pa, pb) == 0)
         return NS_ERR_RANGE;
     ns_marker a, b;
     int va = load_one(pa, &a) == NS_OK, vb = load_one(pb, &b) == NS_OK;
