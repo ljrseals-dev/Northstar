@@ -1,0 +1,23 @@
+name: NORTHSTAR robotics host tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: ["feat/northstar-general-robotics"]
+
+permissions:
+  contents: read
+
+jobs:
+  robotics-host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run isolated C++17 robotics host tests
+        run: |
+          set -eu
+          c++ --version
+          c++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -Iinclude tests/robotics/test_robotics.cpp -o /tmp/northstar-robotics-test
+          /tmp/northstar-robotics-test
